@@ -1,0 +1,92 @@
+
+/* ===== Research 페이지 (Figma 4526:513) ===== */
+.rs { --rs-pad: clamp(20px, 5.6vw, 80px); padding: 48px var(--rs-pad); background: var(--ivory); color: var(--burgundy-dark); }
+.rs-in { max-width: 1280px; margin: 0 auto; }
+.rs-lb { margin: 0; font-family: 'PP Frama', 'SUIT', sans-serif; font-size: 20px; line-height: 1.2; letter-spacing: -.04em; color: var(--burgundy); }
+.rs-head .rs-lb { line-height: 1; }
+.rs-head { background: var(--paleblue-light); padding-block: 40px; }
+.rs-head .rs-in { display: grid; gap: 20px; }
+.rs-lead { margin: 0; max-width: 957.5px; font-family: var(--font-body); font-weight: 500; font-size: 24px; line-height: 1.4; letter-spacing: -.011em; }
+.rs-rule { border: 0; border-top: 1px solid var(--burgundy-dark); margin: 0 0 60px; }
+.rs-ruled { padding-top: 0; }
+.rs-sec .rs-lb { margin-bottom: 32px; width: 250px; }
+.rs-pale { background: var(--paleblue-light); }
+.rs-dark { background: var(--burgundy-dark); color: var(--ivory); }
+.rs-dark .rs-lb { color: var(--burgundy); }
+.rs.rs-dark h3.rs-t { color: var(--ivory); }
+.rs-dark .rs-g { background: var(--ivory); padding: 28px 32px; border-radius: 22px; box-sizing: border-box; }
+.rs-dark .rs-g figcaption { color: var(--burgundy-dark); }
+.rs-blk + .rs-blk { margin-top: 60px; }
+.rs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 820px); gap: 40px; padding-left: 32px; align-items: start; }
+.rs-row.end { align-items: end; }
+.rs h3.rs-t { margin: 0; font-family: var(--font-body); font-weight: 700; font-size: 28px; line-height: 1.25; letter-spacing: -.04em; color: var(--burgundy-dark); text-wrap: balance; }
+.rs-t2 { display: grid; gap: 2px; }
+.rs-sub { margin: 0; font-family: var(--font-body); font-weight: 700; font-size: 18px; line-height: 1.2; letter-spacing: -.04em; color: var(--burgundy); text-align: right; }
+.rs-p { font-family: var(--font-body); font-weight: 500; font-size: 16px; line-height: 1.55; letter-spacing: -.011em; }
+.rs-p p { margin: 0; }
+.rs-p p + p { margin-top: 6px; }
+.rs-p b { font-weight: 700; }
+.rs-g { margin: 32px 0 0; }
+.rs-row + .rs-g { margin-left: auto; width: min(820px, 100%); }
+.rs-gs { overflow-x: auto; padding: 8px; margin: -8px; }
+.rs-g svg { display: block; width: 100%; height: auto; }
+.rs-g figcaption { margin-top: 10px; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.rs-g text { font-family: var(--font-body); fill: var(--burgundy-dark); font-size: 18px; font-weight: 500; letter-spacing: -.011em; }
+.rs-g text.b { font-weight: 700; font-size: 20px; }
+.rs-g text.m { font-size: 18px; }
+.rs-g text.s { font-size: 16px; }
+.rs-g text.a { fill: var(--burgundy); }
+.rs-g text.iv { fill: var(--ivory); }
+.rs-g text.muted { fill: var(--muted); font-size: 15px; }
+.rs-g text.big { font-size: 30px; }
+.rs-g text.huge { font-size: 64px; font-weight: 700; }
+.rs h4.rs-h4 { margin: 0 0 12px; font-family: var(--font-body); font-weight: 700; font-size: 18px; letter-spacing: -.04em; }
+.rs-three { margin-top: 48px; }
+.rs-three .three { margin-top: 0; }
+.rs-three .three li { font-size: 16px; }
+/* Attempts */
+.at { grid-template-columns: minmax(0, 1fr); list-style: none; margin: 0; padding: 0 0 0 195px; position: relative; display: grid; gap: 48px; }
+.at::before { content: ''; position: absolute; left: 128px; top: 17px; bottom: 90px; width: 2px; background: var(--burgundy); }
+.at-i { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; justify-items: start; min-width: 0; }
+.at-i::before { content: ''; position: absolute; left: -76px; top: 7px; width: 20px; height: 20px; border-radius: 50%; background: var(--burgundy); }
+.at-i .rs-sub2 { margin: 0; font-weight: 500; font-size: 16px; line-height: 1.5; letter-spacing: -.011em; color: var(--burgundy-dark); }
+.at-i .rs-p { max-width: 820px; }
+.at-i .rs-g { margin: 16px 0 0; width: 100%; max-width: 820px; }
+.at-i .tbd { color: var(--muted); }
+.at-i details.refs { margin-top: 8px; max-width: 820px; font-size: 14px; }
+@media (max-width: 900px) {
+  .rs-lead { max-width: none; font-size: 20px; }
+  .rs-row { grid-template-columns: minmax(0, 1fr); padding-left: 0; gap: 16px; }
+  .rs h3.rs-t { font-size: 22px; }
+  .rs-sub { text-align: left; }
+  .rs-row + .rs-g { margin-left: 0; width: 100%; }
+  .at { padding-left: 36px; }
+  .at::before { left: 8px; }
+  .at-i::before { left: -36px; }
+}
+
+/* 우측 TOC: 배경 색에 따라 글자색이 바뀌는 선형 목차 (본문 1280px과 겹치지 않는 넓은 화면에서만) */
+.toc { display: none; }
+@media (min-width: 1660px) {
+  .toc { display: flex; flex-direction: column; gap: 0; position: fixed; left: auto; right: 24px; top: 150px; width: 160px; border: 0; background: none; }
+  .toc a { position: relative; display: block; white-space: nowrap; padding: 12px 0 12px 16px; border: 0; border-bottom: 1px solid currentColor; border-radius: 0; font-size: 14px; line-height: 1.35; font-weight: 400; color: var(--burgundy-dark); background: none; text-decoration: none; transition: color .25s ease; }
+  .toc a:first-child { border-top: 1px solid currentColor; }
+  .toc a[data-ink="light"] { color: var(--ivory); }
+  .toc a:hover { color: var(--burgundy); }
+  .toc a[data-ink="light"]:hover { color: var(--paleblue-light); }
+  .toc a::before { content: ''; position: absolute; left: 0; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: currentColor; transform: scale(0); transition: transform .2s ease; }
+  .toc a[aria-current="true"]::before { transform: scale(1); }
+  .toc a[aria-current="true"] { font-weight: 400; padding-left: 16px; color: var(--burgundy); }
+  .toc a[aria-current="true"][data-ink="light"] { color: var(--ivory); }
+}
+/* 참고문헌 */
+.refl-h { margin: 0 0 10px; font-family: var(--font-body); font-weight: 700; font-size: 16px; letter-spacing: -.011em; }
+.rs-p .refl-h:not(:first-child) { margin-top: 36px; }
+.refl { margin: 0; padding-left: 28px; display: grid; gap: 8px; font-size: 14px; line-height: 1.55; }
+.refl a { color: inherit; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.refl i { font-style: italic; }
+.rs p.rs-sub { font-family: var(--font-body); font-weight: 700; }
+.at-i .lim { max-width: 820px; border: 2px dashed var(--burgundy); border-radius: 22px; padding: 16px 20px; box-sizing: border-box; width: 100%; }
+.at-i .lim .k { margin: 0 0 6px; font-family: var(--font-body); font-weight: 700; font-size: 15px; color: var(--burgundy); }
+.at-i .lim ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; font-family: var(--font-body); font-weight: 500; font-size: 15px; line-height: 1.5; letter-spacing: -.011em; }
+@media (max-width: 900px) { .rs-g[style*="margin-left:195px"] { margin-left: 0 !important; } }

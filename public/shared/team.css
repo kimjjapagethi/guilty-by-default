@@ -1,0 +1,21 @@
+/* ===== Team ===== */
+.tm { --pad: clamp(16px, 5.6vw, 80px); padding: 48px var(--pad); background: var(--ivory); color: var(--burgundy-dark); }
+.tm-moments { background: var(--paleblue-light); }
+.tm-in { max-width: 1280px; margin: 0 auto; display: grid; gap: 28px; }
+.tm-lb { margin: 0; font-family: 'PP Frama', 'SUIT', sans-serif; font-size: 20px; line-height: 1.2; letter-spacing: -.04em; color: var(--burgundy); }
+.tm-team { margin: 0; border: 2px solid var(--burgundy-dark); border-radius: 22px; overflow: hidden; background: var(--paleblue-light); }
+.tm-team img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: cover; }
+.tm-ms { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 260px)); gap: 24px; }
+.tm-m h3 { margin: 14px 0 0; font-family: var(--font-body); font-weight: 700; font-size: 24px; line-height: 1.25; letter-spacing: -.04em; }
+.tm-ph { position: relative; aspect-ratio: 4 / 5; border: 2px solid var(--burgundy-dark); border-radius: 22px; overflow: hidden; background: var(--paleblue-light); display: grid; place-items: center; }
+.tm-ph::before { content: attr(data-i); font-family: var(--font-body); font-weight: 700; font-size: 48px; color: var(--burgundy); }
+.tm-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tm-tbd { margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: var(--burgundy-dark); }
+.tm-g h3 { margin: 0 0 14px; font-family: var(--font-body); font-weight: 700; font-size: 20px; letter-spacing: -.04em; }
+.tm-g + .tm-g { margin-top: 12px; }
+.tm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.tm-f { margin: 0; }
+.tm-f img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 2px solid var(--burgundy-dark); border-radius: 22px; background: var(--ivory); }
+.tm-f figcaption { margin-top: 8px; font-size: 14px; line-height: 1.4; }
+.tm-f figcaption:empty { display: none; }
+@media (max-width: 900px) { .tm-ms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .tm-m h3 { font-size: 18px; } .tm-ph::before { font-size: 36px; } .tm-tbd { font-size: 13px; } .tm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }

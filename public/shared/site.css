@@ -522,3 +522,10 @@ html:not(.tn) .hd, html:not(.tn) .hd *, html:not(.tn) body.site { transition: no
   .toc a:hover { color: var(--hl); border-left-color: transparent; }
   .toc a[aria-current="true"] { color: var(--hl); font-weight: 700; padding-left: 0; border-left-color: transparent; }
 }
+
+/* ===== 공통 페이지 헤더 (Research 기준) ===== */
+.pgh { --pgh-pad: clamp(16px, 5.6vw, 80px); background: var(--paleblue-light); color: var(--burgundy-dark); padding: 32px var(--pgh-pad); }
+.pgh-in { max-width: 1280px; margin: 0 auto; display: grid; gap: 12px; }
+.pgh-lb { margin: 0; font-family: 'PP Frama', 'SUIT', sans-serif; font-size: 20px; line-height: 1; letter-spacing: -.04em; color: var(--burgundy); }
+.pgh-lead { margin: 0; max-width: 760px; font-family: var(--font-body); font-weight: 500; font-size: 20px; line-height: 1.5; letter-spacing: -.011em; color: var(--burgundy-dark); }
+@media (max-width: 900px) { .pgh { padding-block: 22px; } .pgh-lead { font-size: 16px; } }

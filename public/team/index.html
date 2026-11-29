@@ -12,7 +12,8 @@
 <link rel="preload" href="../shared/logo_symbol.svg" as="image">
 <script>(function(d){var r=d.documentElement,f=function(){if(r.classList.contains('fk'))return;r.classList.add('fk');setTimeout(function(){r.classList.add('tn')},700)};setTimeout(f,1500);try{Promise.all([d.fonts.load("400 16px SUIT"),d.fonts.ready]).then(f,f)}catch(e){f()}})(document)</script>
 <link rel="stylesheet" href="../shared/ds.css">
-<link rel="stylesheet" href="../shared/site.css">
+<link rel="stylesheet" href="../shared/site.css?v=20261129b">
+<link rel="stylesheet" href="../shared/team.css?v=20261129a">
 <script>document.documentElement.classList.add("js")</script>
 <script src="../shared/i18n.js" defer></script>
 </head>
@@ -23,32 +24,29 @@
   <div class="hd-r"><button type="button" class="lang" aria-label="Language / 언어"><span data-l="ko">KO</span><i>/</i><span data-l="en">EN</span></button></div>
 </div></header>
 <main>
-<section class="pg-head"><div class="wrap">
-  <p class="eyebrow">Team</p>
-  <h1>만든 사람들</h1>
-  <p class="slede">2026 HIVCD 졸업전시 · 채현, 혜림, 지민 세 명이 함께 만들었다.</p>
+<section class="pgh" data-tone="pale"><div class="pgh-in"><p class="pgh-lb">Team</p><p class="pgh-lead">2026 HIVCD 졸업전시 · 채현, 혜림, 지민 세 명이 함께 만들었다.</p></div></section>
+<section class="tm"><div class="tm-in">
+  <p class="tm-lb">Members</p>
+  <figure class="tm-team"><img src="team.jpg" alt="채현, 혜림, 지민 단체 사진" onerror="this.closest('figure').remove()"></figure>
+  <ul class="tm-ms"><li class="tm-m"><div class="tm-ph" data-i="채"><img src="chaehyun.jpg" alt="채현 사진" loading="lazy" onerror="this.remove()"></div><h3>채현</h3><p class="tm-tbd">소개글 — 작성 예정</p></li><li class="tm-m"><div class="tm-ph" data-i="혜"><img src="hyerim.jpg" alt="혜림 사진" loading="lazy" onerror="this.remove()"></div><h3>혜림</h3><p class="tm-tbd">소개글 — 작성 예정</p></li><li class="tm-m"><div class="tm-ph" data-i="지"><img src="jimin.jpg" alt="지민 사진" loading="lazy" onerror="this.remove()"></div><h3>지민</h3><p class="tm-tbd">소개글 — 작성 예정</p></li></ul>
 </div></section>
-<section class="wrap people"><div class="person">
-  <div class="ph" aria-hidden="true">채</div>
-  <div class="nm">채현</div>
-  <div class="rl">역할 — 작성 예정</div>
-  <p class="todo">소개글 — 작성 예정</p>
-</div><div class="person">
-  <div class="ph" aria-hidden="true">혜</div>
-  <div class="nm">혜림</div>
-  <div class="rl">역할 — 작성 예정</div>
-  <p class="todo">소개글 — 작성 예정</p>
-</div><div class="person">
-  <div class="ph" aria-hidden="true">지</div>
-  <div class="nm">지민</div>
-  <div class="rl">역할 — 작성 예정</div>
-  <p class="todo">소개글 — 작성 예정</p>
+<section class="tm tm-moments" id="moments"><div class="tm-in">
+  <p class="tm-lb">Moments</p>
+  <div class="tm-g"><h3>맛있게 먹은 것</h3><div class="tm-grid"><figure class="tm-f"><img src="food-1.jpg" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption></figcaption></figure><figure class="tm-f"><img src="food-2.jpg" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption></figcaption></figure><figure class="tm-f"><img src="food-3.jpg" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption></figcaption></figure><figure class="tm-f"><img src="food-4.jpg" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption></figcaption></figure></div></div>
+  <div class="tm-g"><h3>같이 놀았던 것</h3><div class="tm-grid"><figure class="tm-f"><img src="play-1.jpg" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption></figcaption></figure><figure class="tm-f"><img src="play-2.jpg" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption></figcaption></figure><figure class="tm-f"><img src="play-3.jpg" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption></figcaption></figure><figure class="tm-f"><img src="play-4.jpg" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption></figcaption></figure></div></div>
 </div></section>
+</main>
 </main>
 <footer class="ft"><div class="wrap">
   <div><img src="../shared/logo_type.svg" alt="Guilty by Default" style="filter:brightness(0) invert(1)"><p class="cap">2026 HIVCD Graduate Exhibit · 채현 · 혜림 · 지민</p></div>
   <nav aria-label="푸터 메뉴"><a href="../index.html">Home</a><a href="../research/index.html">Research</a><a href="../stakeholder/index.html">Stakeholder</a><a href="../team/index.html">Team</a><a href="../play/index.html">PLAY!</a></nav>
 </div></footer>
 
+<script>
+(function(){
+  function tidy(){document.querySelectorAll('.tm-g').forEach(function(g){if(!g.querySelector('.tm-f'))g.remove()});var s=document.getElementById('moments');if(s&&!s.querySelector('.tm-g'))s.remove()}
+  window.addEventListener('load',function(){setTimeout(tidy,300)});
+})();
+</script>
 </body>
 </html>
