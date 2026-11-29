@@ -179,7 +179,8 @@
      "profile": null,
      "lines": [
       {
-       "who": "변호사",
+       "who": "???",
+       "img": "chars/prof_lawyer.png",
        "text": "“유가족분께 진심으로 깊은 조의를 표합니다.”",
        "kind": "",
        "ms": 0
