@@ -43,13 +43,14 @@ function stats() {
   r.byChar = [0, 1, 2].map(function (i) { return cnt(L, function (p) { return p.ch === i; }); }); /* 인원수는 퍼센트가 아니므로 항상 공개 */
   if (!r.ready) return r;
   /* 인물별 분포: 그 인물을 플레이한 사람 안에서의 비율 (MIN_C 미만이면 null) */
-  r.chEnding = []; r.c1 = []; r.c2 = [];
+  r.chEnding = []; r.c1 = []; r.c2 = []; r.joint = [];
   [0, 1, 2].forEach(function (i) {
     var M = L.filter(function (p) { return p.ch === i; }), m = M.length;
-    if (m < MIN_C) { r.chEnding.push(null); r.c1.push(null); r.c2.push(null); return; }
+    if (m < MIN_C) { r.chEnding.push(null); r.c1.push(null); r.c2.push(null); r.joint.push(null); return; }
     r.chEnding.push(ENDS.slice(i * 5, i * 5 + 5).map(function (e) { return cnt(M, function (p) { return p.ending === e; }) / m; }));
     r.c1.push([0, 1, 2].map(function (k) { return cnt(M, function (p) { return p.c1 === k; }) / m; }));
     r.c2.push([0, 1, 2].map(function (k) { return cnt(M, function (p) { return p.c2 === k; }) / m; }));
+    r.joint.push([0, 1, 2].map(function (a) { return [0, 1, 2].map(function (b) { return cnt(M, function (p) { return p.c1 === a && p.c2 === b; }) / m; }); })); /* 루트 보기: 첫 선택×둘째 선택 비율 */
   });
   return r;
 }
