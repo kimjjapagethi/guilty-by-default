@@ -22,6 +22,7 @@ section.ed { overflow: auto; padding: 16px 22px 60px; }
 .row input[type=text], .row input[type=number], .row textarea, .row select { width: 100%; padding: 7px 10px; border: 2px solid var(--ivory-dark); border-radius: 10px; background: #fff; }
 .row textarea { resize: vertical; line-height: 1.45; }
 h2 { margin: 0 0 4px; font-size: 22px; } h3 { margin: 22px 0 6px; font-size: 16px; }
+.cnt { margin-top: 4px; font-size: 12px; text-align: right; color: var(--muted); } .cnt.over { color: #b3261e; font-weight: 700; }
 .hint { color: var(--muted); font-size: 13px; margin: 2px 0 8px; }
 .bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px; }
 .bar button, .ln button, .add { border: 2px solid var(--ivory-dark); background: var(--ivory); border-radius: 999px; padding: 3px 12px; cursor: pointer; font-size: 13px; font-weight: 700; }
@@ -101,7 +102,9 @@ function field(parent, label, obj, key, o) {
   var i = o.area ? el('textarea') : el('input'); if (o.area) i.rows = o.rows || 3; else i.type = o.num ? 'number' : 'text';
   i.value = obj[key] == null ? '' : obj[key];
   i.oninput = function () { obj[key] = o.num ? (+i.value || 0) : i.value; mark(true); if (o.pv) pv(); if (o.relabel) relabel(); };
-  r.appendChild(i); if (o.hint) r.lastChild.after && 0; parent.appendChild(r);
+  var cnt = null; if (o.max) { cnt = el('div', 'cnt'); } /* 글자 수 세기: 공백 포함, 줄바꿈 제외 */
+  function count() { if (!cnt) return; var n = Array.from(String(i.value).replace(/\n/g, '')).length; cnt.textContent = n + ' / ' + o.max + '자'; cnt.classList.toggle('over', n > o.max); }
+  r.appendChild(i); if (cnt) { var cw = el('div'); cw.appendChild(i); cw.appendChild(cnt); r.appendChild(cw); count(); i.addEventListener('input', count); } if (o.hint) r.lastChild.after && 0; parent.appendChild(r);
   if (o.hint) parent.appendChild(el('div', 'hint', o.hint)); return i;
 }
 function relabel() { var k = cur.key; var scroll = $('#nav').scrollTop; build(); $('#nav').scrollTop = scroll; Array.prototype.forEach.call(document.querySelectorAll('nav a'), function (a) { a.classList.toggle('on', a.dataset.key === k); }); }
@@ -274,7 +277,7 @@ function formLoading(ed) {
   ed.appendChild(el('div', 'hint', '이미지가 금방 받아져도 최소 이 시간은 보여 줍니다(글을 읽을 시간). 0 = 받는 즉시 넘어감.'));
 }
 function formChoice(ed, n) { ed.appendChild(el('h2', '', '선택지')); var c = n.c; field(ed, '질문(제목)', c, 'q', { area: 1, rows: 2 });
-  c.options.forEach(function (o, i) { ed.appendChild(el('h3', '', (i + 1) + '번 선택지')); field(ed, '선택지 글', o, 'label', { relabel: 1, area: 1, rows: 3, hint: i === 0 ? '게임에 보이는 선택지 글입니다. (표시 제목·설명은 쓰지 않습니다)' : '' }); }); ed.appendChild(el('div', 'hint', '선택 직후의 단기 파장은 왼쪽 목록의 ‘→ 선택지 이름’ 아래 컷에서 고칩니다.')); }
+  c.options.forEach(function (o, i) { ed.appendChild(el('h3', '', (i + 1) + '번 선택지')); field(ed, '선택지 글', o, 'label', { relabel: 1, area: 1, rows: 3, max: 40, hint: i === 0 ? '게임에 보이는 선택지 글입니다. (표시 제목·설명은 쓰지 않습니다)' : '' }); }); ed.appendChild(el('div', 'hint', '선택 직후의 단기 파장은 왼쪽 목록의 ‘→ 선택지 이름’ 아래 컷에서 고칩니다.')); }
 function formMap(ed, n) { var c = n.ch; ed.appendChild(el('h2', '', '엔딩 매핑표 · ' + c.name)); ed.appendChild(el('div', 'hint', '가로 = 선택 2, 세로 = 선택 1. 칸마다 도달하는 엔딩을 고르세요. 바로 게임과 옆 화면 통계에 반영됩니다(저장 후).'));
   var t = el('table'); t.style.cssText = 'border-collapse:separate;border-spacing:8px;font-size:14px;width:100%'; var h = '<tr><th></th>'; c.c2.options.forEach(function (o, j) { h += '<th style="text-align:left">' + (j + 1) + '. ' + esc(o.label) + '</th>'; }); t.innerHTML = h + '</tr>';
   c.c1.options.forEach(function (o, i) { var r = el('tr'); r.innerHTML = '<th style="text-align:left;vertical-align:top;width:26%">' + (i + 1) + '. ' + esc(o.label) + '</th>';
