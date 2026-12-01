@@ -1541,3 +1541,32 @@ input, textarea, [contenteditable] { -webkit-user-select: text; user-select: tex
 
 /* v152 선택지 화면(data-tall)만 그라데이션을 더 높게: 같은 검정, 화면 아래 약 62%까지 */
 #fx[data-tall="1"] .shade:not(.up) { background: linear-gradient(to top, rgba(0,0,0,.6) 0, rgba(0,0,0,.44) 22%, rgba(0,0,0,.2) 44%, rgba(0,0,0,0) 62%); -webkit-mask-image: linear-gradient(to top, #000 0, #000 22%, transparent 62%); mask-image: linear-gradient(to top, #000 0, #000 22%, transparent 62%); }
+
+/* v153 건너뛰기: 기록 버튼 바로 왼쪽에, 기록보다 더 희미하게 */
+#skipbtn { left: auto; right: 100px; bottom: 14px; padding: 14px 18px; font-size: 15px; opacity: .3; transition: right .3s ease, opacity .25s ease; }
+#prevbtn.on ~ #skipbtn { right: 266px; }
+#skipbtn:hover, #skipbtn:focus-visible { opacity: .85; }
+
+/* v154 빨리 감는 중: 힌트 옆 삼각형 셋이 차례로 켜지며 흐른다 */
+#prevbtn .nx2 i.x { display: none; margin-left: -3px; }
+[data-op="1"] #prevbtn .nx2.ff i.x { display: inline-block; }
+[data-op="1"] #prevbtn .nx2.ff i { animation: ffrun .72s ease-in-out infinite; }
+#prevbtn .nx2.ff i:nth-of-type(1) { animation-delay: 0s; }
+#prevbtn .nx2.ff i:nth-of-type(2) { animation-delay: .12s; }
+#prevbtn .nx2.ff i:nth-of-type(3) { animation-delay: .24s; }
+@keyframes ffrun { 0%, 100% { transform: translateX(0); opacity: .25; } 40% { transform: translateX(3px); opacity: 1; } }
+
+/* v155 대사 화면(선택지 아님)의 그라데이션 높이를 낮춤: 화면 아래 약 32%까지. 선택지(data-tall)는 v152 그대로 */
+#fx:not([data-tall="1"]) .shade:not(.up) { background: linear-gradient(to top, rgba(0,0,0,.46) 0, rgba(0,0,0,.24) 9%, rgba(0,0,0,.08) 18%, rgba(0,0,0,0) 25%); -webkit-mask-image: linear-gradient(to top, #000 0, #000 9%, transparent 25%); mask-image: linear-gradient(to top, #000 0, #000 9%, transparent 25%); }
+
+/* v156 Tip 행간 1.75 → 1.4 (한글 기준) */
+.final .tip, .final .truinfo .tip { line-height: 1.4; }
+
+/* v157 말한 사람 사진(왼쪽)과 자막이 겹치지 않게: 사진 오른쪽 끝(188px)에서 24px 띄움 */
+.cap.hasav:not(.placed):not(.incap) { left: 212px; }
+
+/* v158 모바일: 동적 뷰포트 높이, 당겨서 새로고침/더블탭 확대 방지, 세로일 때 '가로로 돌려 주세요' 안내 */
+html, body { height: 100%; height: 100dvh; overscroll-behavior: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; background: #180c10; }
+/* 세로로 든 폰에서도 가로로 보이게: 페이지 전체(body)를 시계 방향 90° 회전. fixed 요소도 body 안에서 함께 돈다 */
+html.fakeland, html.fakeland body { overflow: hidden; }
+html.fakeland body { position: fixed; left: 0; top: 0; width: 100vh; height: 100vw; width: 100dvh; height: 100dvw; transform-origin: 0 0; transform: translateX(100vw) rotate(90deg); transform: translateX(100dvw) rotate(90deg); }
