@@ -28,6 +28,7 @@
       el.textContent = l==='en' ? DICT[k] : store.get(el);
     });
     document.querySelectorAll('.lang').forEach(function(b){ b.setAttribute('data-cur',l); });
+    document.querySelectorAll('a[href*="play/"]').forEach(function(a){ var h=a.getAttribute('href').replace(/[?&]lang=(ko|en)/,''); a.setAttribute('href', l==='en' ? h+(h.indexOf('?')<0?'?':'&')+'lang=en' : h); }); /* 게임 링크: 영어일 때만 ?lang=en */
   }
   function get(){ try{return localStorage.getItem('gbd-lang')||'ko';}catch(e){return 'ko';} }
   function set(l){ try{localStorage.setItem('gbd-lang',l);}catch(e){} apply(l); }

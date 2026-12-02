@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Embed example</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; }
+  section { min-height: 100vh; display: grid; place-items: center; }
+  .hero { background: url('assets/letter_back.jpg') center/cover; }       /* any background works */
+  envelope-opening { width: min(1100px, 94vw); height: min(78vh, 760px); }
+</style>
+</head>
+<body>
+  <section class="hero">
+    <envelope-opening asset-base="./assets/"></envelope-opening>
+  </section>
+  <script type="module">
+    import './envelope-experience.js';
+    const el = document.querySelector('envelope-opening');
+    el.addEventListener('statechange', (e) => console.log('envelope:', e.detail));
+  </script>
+</body>
+</html>
