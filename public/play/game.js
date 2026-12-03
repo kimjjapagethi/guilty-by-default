@@ -423,6 +423,7 @@
   }
   function scene(name) {
     smsHide();
+    chatHide(true);
     clearInterval(PHI);
     if (PHL) {
       root.removeAttribute("data-itemlock");
@@ -463,6 +464,7 @@
       ghostClear(); /* keep the old picture that a placeholder cut was covering from coming back to life */
     else if (!BG.fading) BG.tok++;
     root.setAttribute("data-scene", name);
+    root.removeAttribute("data-final"); /* only finalScreen() turns this on, after its own scene() call */
     cv.innerHTML = "";
     backEl.innerHTML = "";
     backEl.className = "";
@@ -472,11 +474,17 @@
   var CAV = { el: null, src: "" }; /* speaker profile (fixed position) */
   var PRE =
     {}; /* images that are preloaded and decoded (so large PNGs do not make transitions stutter or appear late) */
+  /* media/*.png has a same-name .webp (max 2880px); load it first and fall back to the PNG (the same URL is used for preload and display) */
+  function wp(s) {
+    return typeof s === "string" && /^media\/[^?]*\.png$/.test(s) ? s.replace(/\.png$/, ".webp") : s;
+  }
   function pre(src) {
     if (!src) return Promise.resolve(false);
     if (PRE[src]) return PRE[src].p;
     var im = new Image(),
-      o = { im: im };
+      o = { im: im },
+      wsrc = wp(src),
+      tried = wsrc === src;
     o.p = new Promise(function (ok) {
       im.onload = function () {
         (im.decode ? im.decode() : Promise.resolve())
@@ -486,10 +494,15 @@
           });
       };
       im.onerror = function () {
+        if (!tried) {
+          tried = true;
+          im.src = src;
+          return;
+        }
         ok(false);
       };
     });
-    im.src = src;
+    im.src = wsrc;
     PRE[src] = o;
     return o.p;
   }
@@ -1223,6 +1236,96 @@
       });
     } catch (e) {}
   }
+  /* Chat UI (fx:'chat'): the lines of one cut that carry fx:'chat' are drawn as message bubbles (the father on the left with his photo and name, anyone else on the right). A blank line in the text starts a new bubble. The panel stays until the cut ends */
+  var CHAT = null;
+  function chatHide(now) {
+    if (!CHAT) return;
+    var d = CHAT;
+    CHAT = null;
+    if (now) return d.remove();
+    d.classList.remove("in");
+    d.classList.add("out");
+    setTimeout(function () {
+      d.remove();
+    }, 520);
+  }
+  function chatParts(t) {
+    return String(t || "")
+      .replace(/^[\s“"‘']+|[\s”"’']+$/g, "")
+      .split(/\n\s*\n/)
+      .map(function (x) {
+        return x.trim();
+      })
+      .filter(Boolean);
+  }
+  function chatShow(lines, i) {
+    var idx = [];
+    for (var j = 0; j < i + 1 && j < lines.length; j++) if (lines[j] && lines[j].fx === "chat") idx.push(j);
+    if (!idx.length) return chatHide(true);
+    var key = idx.join(","),
+      live = CHAT && CHAT.isConnected,
+      oldKey = live ? CHAT.dataset.k : "",
+      newest = idx[idx.length - 1],
+      isFather = function (ln) {
+        return /아버지|father|dad/i.test(String((ln && ln.who) || ""));
+      };
+    if (live && oldKey === key) return 0;
+    var append = live && key.indexOf(oldKey + ",") === 0; /* only new lines were added: keep the existing bubbles untouched (no flicker) */
+    var d;
+    if (append) d = CHAT;
+    else {
+      chatHide(true);
+      d = el("div", "chat in"); /* rebuilt (first time or after going back): no fade, so nothing flashes */
+      if (!live) {
+        d.classList.remove("in");
+      }
+    }
+    var cnt = 0,
+      from = append ? oldKey.split(",").length : 0;
+    idx.slice(from).forEach(function (j) {
+      var ln = lines[j],
+        them = isFather(ln),
+        anim = j === newest,
+        g = el("div", "cg " + (them ? "them" : "me")),
+        col = el("div", "cc"),
+        bs = el("div", "cbs");
+      if (them) {
+        var av = el("img", "cph");
+        av.alt = "";
+        av.src = "chars/prof_oldman_chat.webp";
+        av.onerror = function () {
+          av.remove();
+        };
+        g.appendChild(av);
+        var nm = el("div", "cnm");
+        nm.textContent = ln.who || "";
+        col.appendChild(nm);
+      }
+      chatParts(ln.text).forEach(function (t) {
+        var b = el("div", "cb" + (anim ? " nw" : ""));
+        b.textContent = t;
+        if (anim) {
+          var dl = 0.15 + cnt * 0.45;
+          b.style.setProperty("--d", dl + "s");
+          if (them) setTimeout(smsPing, Math.round(dl * 1000)); /* an incoming message: a ding for every bubble */
+          cnt++;
+        }
+        bs.appendChild(b);
+      });
+      col.appendChild(bs);
+      g.appendChild(col);
+      d.appendChild(g);
+    });
+    d.dataset.k = key;
+    d.dataset.max = String(newest);
+    if (!append) {
+      cv.appendChild(d);
+      CHAT = d;
+      void d.offsetWidth;
+      d.classList.add("in");
+    }
+    return cnt;
+  }
   function smsHide() {
     if (!SMS) return;
     var d = SMS;
@@ -1680,7 +1783,47 @@
           );
         }
       }
-      if (kind === "draw") {
+      if (kind === "seal") {
+        /* a plain, dull "딱": the seal lets go with one short dry tap (no rip, no shards) */
+        thump(T, 250, 115, 0.07, 0.38);
+        hit(T, 0.035, "lowpass", 2600, 900, 0.8, 0.3, 0.08);
+        hit(T, 0.012, "bandpass", 3000, 2200, 1.4, 0.2, 0.1);
+      } else if (kind === "rustle") {
+        /* the sheet unfolding / shifting inside as the seal lets go: dry paper crinkle with a thin airy rub (played together with the seal / glue sound) */
+        crinkle(T + 0.02, 0.32, 16, 0.5);
+        hit(T, 0.34, "bandpass", 1700, 3000, 0.8, 0.07, 0.3);
+      } else if (kind === "flutter") {
+        /* paper sliding out and fluttering: the soft wind swell underneath (the earlier sound that was liked) plus a few slow, airy flaps that thin out like a sheet settling. Played for every document */
+        hit(T, 0.62, "lowpass", 650, 2300, 0.7, 0.2, 0.5);
+        [0, 0.12, 0.26, 0.43, 0.63].forEach(function (dt, fx) {
+          hit(T + 0.05 + dt, 0.1 + fx * 0.015, "lowpass", 1300 - fx * 120, 420, 0.7, 0.34 * (1 - fx * 0.16), 0.3);
+          thump(T + 0.05 + dt, 120 - fx * 8, 60, 0.07, 0.13 * (1 - fx * 0.16));
+        });
+        crinkle(T + 0.05, 0.6, 8, 0.28);
+      } else if (kind === "creak") {
+        /* sticky glue letting go (synthesized): a soft low drag, many tiny fast "tk-tk-tk" releases that spread out as it peels, and a few wet little pops. (replaces the earlier wooden creak) */
+        var spanS = 0.66,
+          nT = 26;
+        hit(T, spanS + 0.1, "bandpass", 700, 1300, 0.9, 0.07, 0.25); /* tacky drag */
+        for (var kT = 0; kT < nT; kT++) {
+          var xk = kT / nT,
+            tk = T + Math.pow(xk, 1.35) * spanS,
+            fk = 2000 + Math.random() * 2800;
+          hit(
+            tk,
+            0.005 + Math.random() * 0.011,
+            "bandpass",
+            fk,
+            fk * 0.7,
+            2.4,
+            0.36 * (0.45 + Math.random() * 0.55) * (1 - 0.45 * xk),
+            0.12,
+          );
+        }
+        [0.12, 0.31, 0.5].forEach(function (pp, ix) {
+          thump(T + pp * spanS * 1.3 + Math.random() * 0.03, 430 - ix * 40, 150, 0.055, 0.2); /* wet pop */
+        });
+      } else if (kind === "draw") {
         hit(T, 0.38, "lowpass", 700, 2400, 0.7, 0.22, 0.45);
         thump(T + 0.3, 150, 80, 0.12, 0.25);
       } else if (kind === "flap") {
@@ -2235,6 +2378,29 @@
       fit();
     }, 200);
   });
+  /* moving the mouse (or touching / scrolling) also counts as "still here": it resets the 90 s idle timer and dismisses the "아직 거기 계시나요?" prompt */
+  (function () {
+    var lx = -1,
+      ly = -1,
+      lt = 0;
+    document.addEventListener(
+      "pointermove",
+      function (e) {
+        if (!KIOSK) return;
+        if (lx >= 0 && Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly) < 4) return; /* ignore tiny jitter */
+        lx = e.clientX;
+        ly = e.clientY;
+        var t = Date.now();
+        if (!idleBox && t - lt < 400) return; /* the timer itself is reset at most every 0.4 s; the prompt is dismissed at once */
+        lt = t;
+        poke();
+      },
+      true,
+    );
+    ["wheel", "touchstart"].forEach(function (ev) {
+      document.addEventListener(ev, poke, { capture: true, passive: true });
+    });
+  })();
   document.addEventListener("pointerdown", function () {
     poke();
     if (KIOSK) goFull();
@@ -2250,7 +2416,26 @@
       CLK = Date.now();
     },
     true,
-  ); /* timestamps of the last two presses (to detect rapid clicking) */
+  );
+  /* area of the choice cards plus a margin: remember the last press there, EXCEPT presses on the "화면을 눌러 다음" / Skip / log buttons. A press here shortly before (or right after) the choice buttons appear keeps those buttons disabled for a moment */
+  var ZK1 = 0,
+    ZR = null /* measured rectangle of the choice cards (fractions of the stage) */,
+    ZM = 60; /* margin around that rectangle, in stage px (1600x900) - an arbitrary value, adjust if needed */
+  document.addEventListener(
+    "pointerdown",
+    function (e) {
+      var r = cv && cv.getBoundingClientRect ? cv.getBoundingClientRect() : null;
+      if (!r || !r.width) return;
+      var fx = (e.clientX - r.left) / r.width,
+        fy = (e.clientY - r.top) / r.height;
+      var Z = ZR || { l: 96 / 1600, r: 1504 / 1600, t: 560 / 900, b: 830 / 900 }; /* before the first measurement: ESTIMATED area of the choice cards */
+      var mx = ZM / 1600,
+        my2 = ZM / 900;
+      if (fx > Z.l - mx && fx < Z.r + mx && fy > Z.t - my2 && fy < Z.b + my2 && !(e.target && e.target.closest && e.target.closest("#prevbtn, #skipbtn, #logbtn, .opts")))
+        ZK1 = Date.now();
+    },
+    true,
+  );
   function postJson(url, o) {
     return fetch(url, {
       method: "POST",
@@ -2303,7 +2488,7 @@
     A: "SY",
   }; /* cut A-S<n> -> media/SY_S<n>.webp. For other characters add an entry here once the name is decided (e.g. B: 'RS') */
   function imgCands(id, src) {
-    var c = src ? [src] : [],
+    var c = src ? (wp(src) !== src ? [wp(src), src] : [src]) : [],
       m = /^([A-Z])-S(\d+)$/.exec(id || "");
     if (m && IMG_PREFIX[m[1]]) {
       var base = "media/" + IMG_PREFIX[m[1]] + "_S" + m[2];
@@ -2452,7 +2637,11 @@
     var B = new Image();
     B.className = "bgimg xb";
     B.style.opacity = "0";
-    B.src = x.src;
+    B.src = wp(x.src);
+    B.onerror = function () {
+      B.onerror = null;
+      B.src = x.src;
+    };
     backEl.appendChild(B);
     var t = Math.max(40, +x.start || 700),
       e = Math.max(30, +x.end || 70),
@@ -3084,9 +3273,9 @@
       d.remove();
       if (pr === "back") return "back";
     }
-    var HCB = { x0: 0.34, x1: 0.66, y0: 0.1, y1: 0.9 }; /* the closed envelope's area inside the 3D canvas (fractions) - taps outside it do nothing */
+    var HCB = { x0: 0.369, x1: 0.631, y0: 0.172, y1: 0.828 }; /* the closed envelope's area inside the 3D canvas (fractions) - taps outside it do nothing */
     var HCS = 0.82,
-      HCTY = 0.02; /* closed envelope display scale / vertical nudge (same as .itm.desk.hc .itm-desk in game.css) - sized to match the Emma desk envelope */
+      HCTY = 0; /* closed envelope display scale / vertical nudge (same as .itm.desk.hc .itm-desk in game.css) - sized to match the Emma desk envelope */
     var HCG = { x: 0.5, y: 0.2 }; /* hint ring position on the envelope (fraction of the 3D canvas) */
     async function showItem(it) {
       /* Item: the screen darkens, the item appears, and its name and description show beside it. Pressing closes it */
@@ -3163,12 +3352,27 @@
           dk.setAttribute("asset-base", "media/hc/" + it.model.slice(3) + "/assets/");
           dk.setAttribute("no-seal", "");
           dk.setAttribute("flap-style", "peel");
-          dk.options = { pixelRatioCap: 1.6, sound: false, zoomRange: [1, 1], clickToPlay: false, orbit: false }; /* orbit:false -> no drag-rotate, no wheel / pinch zoom (the paper can still be pressed to flutter) */
+          dk.options = { pixelRatioCap: 1.6, sound: false, zoomRange: [1, 1], clickToPlay: false, orbit: false, envelopeFill: 0.78 * HCS }; /* orbit:false -> no drag-rotate, no wheel / pinch zoom (the paper can still be pressed to flutter) */
         } else {
           dk.setAttribute("asset-base", "media/desk/assets/");
-          dk.options = { pixelRatioCap: 1.6 };
+          /* no zoom-in when the envelope is pressed: the document already rests at the "focused" position, and the focus move takes (almost) no time, so it opens right away */
+          dk.options = { pixelRatioCap: 1.6, focusDur: 0.001, layout: { document: { x: 0, y: 0, z: 0.3, rot: 0 } } };
         }
         idv.appendChild(dk);
+        /* while the document is sliding out of the envelope (state "playing") the paper cannot be pressed / dragged: swallow the pointer events before the 3D canvas gets them */
+        ["pointerdown", "pointermove", "pointerup", "click", "touchstart", "mousedown"].forEach(function (evn) {
+          dk.addEventListener(
+            evn,
+            function (e) {
+              var dq = hc ? dk.exp : dk.desk && dk.desk.items && dk.desk.items.document;
+              if (dq && dq.state === "playing") {
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+              }
+            },
+            true,
+          );
+        });
         idv.appendChild(el("div", "itm-dh", "봉투를 눌러 열어 보세요"));
         idv.appendChild(
           el(
@@ -3186,6 +3390,8 @@
         idv.appendChild(gl);
         root.setAttribute("data-itemlock", "1");
         var gT0 = performance.now(),
+          pAct = false,
+          pFl = false,
           pst = "idle";
         idv.addEventListener("pointerdown", function (e) {
           gT0 = performance.now();
@@ -3200,9 +3406,22 @@
             if (!idv.isConnected) return;
             var d3 = hc ? dk.exp : dk.desk,
               dd = dEx();
+            if (!hc && d3 && d3.active && !pAct) {
+              pAct = true; /* Emma's desk: the wax seal breaks the moment the document is opened (that desk keeps the item state at "idle", it only sets .active) */
+              paperSfx("seal");
+              paperSfx("rustle");
+            }
+            if (dd && dd.tl && !pFl && dd.tl.time && dd.tl.time() > 0.2 && dd.tl.time() >= ((dd.o && dd.o.timing && dd.o.timing.extract) || 1.4)) {
+              pFl = true; /* default for every document: the flutter sound as the paper slides out of the envelope */
+              paperSfx("flutter");
+            }
             if (dd && dd.state !== pst) {
-              if (pst === "idle" && dd.state === "playing") paperSfx("draw");
-              if (dd.state === "done") paperSfx("unfold");
+              if (hc && pst === "idle" && dd.state === "playing") {
+                paperSfx("creak"); /* only when it starts to open (glued flap = sticky peel) */
+                paperSfx("rustle");
+                paperSfx("draw");
+              }
+              if (hc && dd.state === "done") paperSfx("unfold"); /* Emma's desk gets only the one clean seal snap, none of the long peeling / unfolding sounds */
               pst = dd.state;
             }
             if (dd && dd.state === "done") {
@@ -3458,7 +3677,10 @@
         tx = el("span", "tx");
         body = el("div", "body");
       }
-      var src = comic || mono ? "" : speakerImg(ln),
+      var src =
+          comic || mono || (ln.fx === "chat" && /아버지|father|dad/i.test(String(ln.who || ""))) /* the father's chat bubbles carry his own photo: no speaker profile at the bottom */
+            ? ""
+            : speakerImg(ln),
         cav =
           cv.querySelector(
             ".cav",
@@ -3513,7 +3735,12 @@
         phone();
         if (o.phone) phoneModal();
       }
-      if (ln.fx === "sms") {
+      if (ln.fx === "ping") smsPing(); /* notification sound only (no banner) */
+      var chatN = chatShow(lines, i); /* chat bubbles of this cut so far (stay on screen across the lines that follow) */
+      if (ln.fx === "chat") {
+        smsHide();
+        cap.classList.add("smsln");
+      } else if (ln.fx === "sms") {
         smsShow(ln);
         cap.classList.add("smsln");
       } else smsHide();
@@ -3533,12 +3760,15 @@
         });
       TK.voice = voiceFor(mono ? "" : ln.who, ln.kind);
       var tr =
-        ln.fx === "sms"
+        ln.fx === "sms" || ln.fx === "chat"
           ? await G(
               new Promise(function (r) {
-                setTimeout(function () {
-                  r("done");
-                }, 900);
+                setTimeout(
+                  function () {
+                    r("done");
+                  },
+                  ln.fx === "chat" ? 900 + Math.min(2, Math.max(0, (chatN || 1) - 1)) * 450 : 900,
+                );
               }),
               ep,
             )
@@ -3593,6 +3823,7 @@
       } /* item effect after this line ends */
     }
     smsHide();
+    chatHide();
     if (!lines.length && !o.profile && (await G(hold(0, true), ep)) === "back") return "back";
   }
   /* Choice: N cards (mouse click) */
@@ -3621,25 +3852,49 @@
         "</h2>";
       var fast = SKIPJUMP; /* arrived by pressing Skip: no lock / anti-mash wait */
       SKIPJUMP = false;
-      var row = el("div", fast ? "opts" : "opts lock"),
+      var row = el("div", "opts"),
         done = false,
         shownAt = Date.now();
-      if (!fast)
-        setTimeout(function () {
-          row.classList.remove("lock");
-        }, 1600); /* cannot be pressed for 1.6 seconds right after it appears */ /* no fixed wait: blocked only while rapid-clicking (see pick below) */
+      /* the buttons are shown but cannot be pressed while the player is still mashing the bottom-right quarter: locked if that quarter was pressed within 1.5 s before they appeared (for 1.6 s), and kept locked while it keeps being pressed after they appeared (until 0.9 s after the last press). Not applied after Skip */
+      var zBefore = ZK1 && shownAt - ZK1 < 1500;
+      function locked() {
+        if (fast) return false;
+        var n = Date.now();
+        if (zBefore && n - shownAt < 1600) return true;
+        return !!(ZK1 > shownAt - 1 && n - shownAt < 4000 && n - ZK1 < 900);
+      }
+      if (!fast && zBefore) row.classList.add("lock");
+      var lockIv = setInterval(function () {
+        if (done || !row.isConnected) return clearInterval(lockIv);
+        row.classList.toggle("lock", locked());
+        if (!row.getAnimations || !row.getAnimations({ subtree: true }).length) {
+          var rr = row.getBoundingClientRect(),
+            cr = cv.getBoundingClientRect();
+          if (rr.width && cr.width)
+            ZR = {
+              l: (rr.left - cr.left) / cr.width,
+              r: (rr.right - cr.left) / cr.width,
+              t: (rr.top - cr.top) / cr.height,
+              b: (rr.bottom - cr.top) / cr.height,
+            };
+        }
+      }, 80);
       function pick(i) {
         if (done) return;
-        if (!fast && Date.now() - shownAt < 1600) return;
-        /* for 0.7 seconds right after the options appear, a click that was already in progress cannot press them */ if (
-          !fast &&
-          Date.now() - shownAt < 3000 &&
-          CLK - CLKP < 400
-        )
-          return;
-        /* within 3 seconds after the options appear, a press less than 0.4 s after the previous click is treated as mashing to advance dialogue and ignored. If the player pauses briefly and then presses, it is chosen immediately */ done = true;
+        if (locked()) return;
+        done = true;
         histAdd({ sel: 1, text: String((o.options[i] && (o.options[i].label || o.options[i].say)) || "") });
         onNext = null;
+        /* if the options are still sliding in (fast pick right after Skip, or a quick click), finish those entrance animations first: otherwise the chosen one leaves its animation at once while the others are still mid-entrance and they vanish at different moments */
+        Array.prototype.forEach.call(row.children, function (bb) {
+          if (bb.getAnimations)
+            bb.getAnimations().forEach(function (an) {
+              try {
+                an.finish();
+              } catch (e2) {}
+            });
+        });
+        void row.offsetWidth; /* flush the style so every option starts its fade from its real (full) opacity */
         row.classList.add("picked");
         row.children[i].classList.add("chosen");
         if (nth === 2) {
@@ -3717,12 +3972,19 @@
     im.onerror = function () {
       backEl.className = "ph";
     };
-    im.src = "media/s0_delivered.png";
+    im.src = "media/s0_delivered.webp";
+    var _imerr = im.onerror;
+    im.onerror = function () {
+      im.onerror = _imerr;
+      im.src = "media/s0_delivered.png";
+    };
     fxSet("dn");
     var box = el(
       "div",
       "title",
-      '<div class="ttl"><h1>So Who’s<br>Responsible?</h1></div><div class="btns"></div>',
+      '<div class="ttl"><h1>So Who’s<br>Responsible?</h1>' +
+        (LANG === "en" ? "" : "<p>그래서, 누가 책임질건데?</p>") +
+        '</div><div class="btns"></div>',
     );
     var row = box.querySelector(".btns");
     cv.appendChild(box);
@@ -4276,6 +4538,7 @@
     var pv = backEl.querySelector(".bgimg"),
       pvSrc = pv ? pv.getAttribute("src") : ""; /* lay the ending image just seen, darkened, behind */
     scene("turn");
+    root.setAttribute("data-final", "1"); /* the closing screen (other endings): bottom log / prev / next / skip buttons stay hidden */
     if (pvSrc) {
       var bim = new Image();
       bim.className = "bgimg";

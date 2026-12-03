@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guilty by Default — Document Envelope</title>
+<style>
+  :root { --bg: #f4f1ec; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #555; transition: background .35s; }
+  document-envelope { position: fixed; inset: 0; }
+  .ui { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+        background: rgba(255,255,255,.82); backdrop-filter: blur(10px); padding: 6px; border-radius: 12px; box-shadow: 0 2px 14px rgba(0,0,0,.08); z-index: 2; }
+  .ui button { border: 0; background: transparent; padding: 7px 11px; border-radius: 8px; cursor: pointer; font: inherit; color: #333; }
+  .ui button:hover { background: rgba(0,0,0,.06); }
+  .ui .sep { width: 1px; background: rgba(0,0,0,.12); margin: 4px 2px; }
+  .sw { width: 18px; height: 18px; border-radius: 50%; display: inline-block; vertical-align: -4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+  .hint { position: fixed; top: 18px; width: 100%; text-align: center; opacity: .55; pointer-events: none; z-index: 2; }
+  body.bare .ui, body.bare .hint { display: none; }
+</style>
+</head>
+<body>
+<div class="hint" id="hint">서류 봉투를 클릭하세요 · 서류를 눌러 보세요 · 드래그로 회전 · 휠/핀치로 확대 · 더블클릭으로 시점 초기화</div>
+<document-envelope id="env" asset-base="./assets/"></document-envelope>
+<div class="ui">
+  <button id="replay">↻ 다시 재생</button><button id="reset">초기화</button><button id="view">⟲ 시점</button><button id="sound" aria-pressed="true">🔈 종이 소리 켬</button>
+  <span class="sep"></span>
+  <button data-bg="#ffffff" title="white"><span class="sw" style="background:#fff"></span></button>
+  <button data-bg="#0b0b0c" title="black"><span class="sw" style="background:#0b0b0c"></span></button>
+  <button data-bg="#f4f1ec" title="warm"><span class="sw" style="background:#f4f1ec"></span></button>
+  <button data-bg="#1f4f5a" title="teal"><span class="sw" style="background:#1f4f5a"></span></button>
+  <button data-bg="linear-gradient(135deg,#f6d365,#fda085 50%,#7b4397)" title="gradient"><span class="sw" style="background:linear-gradient(135deg,#f6d365,#fda085,#7b4397)"></span></button>
+</div>
+<script type="module">
+  import './document-experience.js';
+  const q = new URLSearchParams(location.search);
+  const el = document.getElementById('env');
+  const setBg = (v) => { document.body.style.background = v; };
+  if (q.get('bg')) setBg(q.get('bg'));
+  if (q.get('ui') === '0') document.body.classList.add('bare');
+  document.querySelectorAll('[data-bg]').forEach((b) => b.onclick = () => setBg(b.dataset.bg));
+  el.addEventListener('statechange', (e) => document.getElementById('hint').style.visibility = e.detail === 'idle' ? 'visible' : 'hidden');
+  el.addEventListener('ready', () => {
+    window.__env = el.exp; window.__ready = true;
+    if (q.has('t')) el.seek(parseFloat(q.get('t')));
+  });
+  document.getElementById('replay').onclick = () => el.replay();
+  document.getElementById('reset').onclick = () => el.reset();
+  document.getElementById('view').onclick = () => el.exp.resetView();
+  const snd = document.getElementById('sound');
+  snd.onclick = () => { const on = snd.getAttribute('aria-pressed') !== 'true'; el.exp.setSound(on); snd.setAttribute('aria-pressed', on); snd.textContent = on ? '🔈 종이 소리 켬' : '🔇 종이 소리 끔'; };
+</script>
+</body>
+</html>
