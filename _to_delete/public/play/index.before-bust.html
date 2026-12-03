@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#180c10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Guilty by Default</title>
+<link rel="icon" href="../shared/logo_symbol.svg" type="image/svg+xml">
+<style>
+  html, body { margin: 0; height: 100%; background: #180c10; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #180c10; }
+</style>
+</head>
+<body>
+<iframe id="g" title="Guilty by Default" allow="fullscreen; autoplay" allowfullscreen></iframe>
+<script>
+/* Host page for the game (game.html).
+ * Why: "Back to start" hard-reloads the game inside this iframe, which gives a perfectly clean state (no leftover timers, DOM or
+ * module state from the previous session). Fullscreen is requested on THIS page, which never reloads, so it is not dropped. */
+(function () {
+  var f = document.getElementById('g'), root = document.documentElement;
+  function url(extra) {
+    var q = location.search || '';
+    if (extra) q += (q ? '&' : '?') + extra;
+    return 'game.html' + q + location.hash;
+  }
+  f.src = url();
+  window.__gbdHost = {
+    reload: function () { try { f.contentWindow.location.replace(url('_r=' + Date.now())); } catch (e) { f.src = url('_r=' + Date.now()); } },
+    isFull: function () { return !!document.fullscreenElement; },
+    enter: function () {
+      if (document.fullscreenElement || !root.requestFullscreen) return;
+      try { var p = root.requestFullscreen(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    },
+    exit: function () { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); }
+  };
+})();
+</script>
+</body>
+</html>
