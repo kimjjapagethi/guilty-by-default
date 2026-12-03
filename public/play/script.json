@@ -403,7 +403,8 @@
        "who": "아버지",
        "text": "“서연아, 오늘 네 엄마가 기운이 좀 있어 보이는구나. 저녁 맛있는 거 먹을까?”",
        "kind": "",
-       "ms": 0
+       "ms": 0,
+       "fx": "sms"
       },
       {
        "who": "",
@@ -480,8 +481,8 @@
        "kind": "",
        "ms": 0,
        "item": {
-        "tag": "제안",
-        "name": "인도적 지원금",
+        "tag": "",
+        "name": "제조사가 제안한 지원금",
         "desc": "제조사가 유족에게 제안한 긴급 지원금.\n어머니의 수술비를 해결할 수 있는 돈이다.",
         "real": true
        }
@@ -975,7 +976,8 @@
     "변호사": "chars/prof_lawyer.png",
     "로보틱스 대표": "chars/prof_lawyer.png"
    },
-   "bgm": ""
+   "bgm": "",
+   "sel": "chars/choose/sel_SY.png"
   },
   {
    "key": "B",
@@ -996,16 +998,26 @@
      "lines": [
       {
        "who": "",
-       "text": "낡은 포스기 화면에는 ‘30분 이상 걸릴시 피자 무료’ 배너가 떠 있다.",
+       "text": "루소는 지난 몇 달간 ‘30분 이상 걸릴시 피자 무료’ 라는 광고를 해왔다.",
        "kind": "nar",
        "ms": 0
       },
       {
        "who": "",
-       "text": "수많은 피자 가게들 사이에서 살아남기 위한 그의 마지막 몸부림이었다.",
+       "text": "수많은 식당들 사이에서 살아남기 위한 그의 마지막 몸부림이었다.",
        "kind": "nar",
        "ms": 0
-      },
+      }
+     ]
+    },
+    {
+     "id": "B-S1",
+     "src": "media/RU_S2.png",
+     "desc": "S#B1. 동네 상가 ‘루소 피자’ 주방 - 사고 직전 - 밤",
+     "lead": 0,
+     "right": false,
+     "profile": null,
+     "lines": [
       {
        "who": "",
        "text": "루소가 갓 구운 피자를 배달 로봇 ‘델리-04’의 적재함에 넣고 출발하라고 명령한다.",
@@ -1017,23 +1029,32 @@
        "text": "“오늘도 빠른 배달 부탁한다.”",
        "kind": "",
        "ms": 0
-      },
-      {
-       "who": "",
-       "text": "30분 뒤 [배달 완료] 알림이 뜨자 루소는 안도하며 기름때 낀 앞치마를 벗는다.",
-       "kind": "nar",
-       "ms": 0
       }
      ]
     },
     {
-     "id": "B-S2",
-     "src": "media/RU_S2.png",
-     "desc": "S#B2. 피자 가게 주방 - 1시간 뒤 - 밤",
+     "id": "B-S1",
+     "src": "media/RU_S3.png",
+     "desc": "S#B1. 동네 상가 ‘루소 피자’ 주방 - 사고 직전 - 밤",
      "lead": 0,
      "right": false,
      "profile": null,
      "lines": [
+      {
+       "who": "델리-04",
+       "text": "[배달 완료]",
+       "kind": "",
+       "ms": 0,
+       "fx": "sms",
+       "icon": "pizza",
+       "big": true
+      },
+      {
+       "who": "",
+       "text": "30분 뒤 알림이 뜨자 루소는 안도하며 기름때 낀 앞치마를 벗는다.",
+       "kind": "nar",
+       "ms": 0
+      },
       {
        "who": "",
        "text": "오늘은 사랑하는 딸의 생일이다. 루소는 이른 마감을 시작한다.",
@@ -1042,11 +1063,22 @@
       },
       {
        "who": "",
-       "text": "마감 청소를 하던 중 전화가 울린다. ",
+       "text": "마감 청소를 하던 중 전화가 울린다.",
        "kind": "nar",
        "ms": 0,
        "fx": "ring"
-      },
+      }
+     ]
+    },
+    {
+     "id": "B-S2p",
+     "src": "media/RU_S4.png",
+     "desc": "S#B2 (통화). 전화를 받은 뒤 장면",
+     "lead": 0,
+     "right": false,
+     "profile": null,
+     "phone": false,
+     "lines": [
       {
        "who": "루소",
        "text": "“네, 30분 피자입니다... 예?",
@@ -1064,7 +1096,18 @@
        "text": "그때 가게 TV에서 속보 자막이 뜬다. ",
        "kind": "nar",
        "ms": 0
-      },
+      }
+     ]
+    },
+    {
+     "id": "B-S2p",
+     "src": "media/RU_S5.png",
+     "desc": "S#B2 (통화). 전화를 받은 뒤 장면",
+     "lead": 0,
+     "right": false,
+     "profile": null,
+     "phone": false,
+     "lines": [
       {
        "who": "",
        "text": "[속보] 배달 로봇 노신사 밀쳐 사망... \n업주, 무리한 ‘30분 무료’ 공략 설정으로 과실치사 입건.",
@@ -1469,7 +1512,8 @@
     "길티 바이 디폴트": "chars/prof_agent.png",
     "로보틱스 CEO": "chars/prof_president.png"
    },
-   "bgm": ""
+   "bgm": "",
+   "sel": "chars/choose/sel_pizza.png"
   },
   {
    "key": "C",
@@ -1971,7 +2015,8 @@
     "피자 가게 사장": "chars/prof_pizza.png",
     "수석 엔지니어": "chars/prof_soosuk.png"
    },
-   "bgm": ""
+   "bgm": "",
+   "sel": "chars/choose/sel_president.png"
   }
  ],
  "loading": {
