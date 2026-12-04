@@ -1987,3 +1987,43 @@ html[data-paused] #canvas *, html[data-paused] #back *, html[data-paused] #ghost
 .chat .cg.me .cb { background: var(--ivory); color: var(--burgundy); }
 .chat .cb.nw { opacity: 0; transform: translateY(16px) scale(.96); animation: chatb .5s cubic-bezier(.2,.7,.2,1) var(--d, 0s) both; }
 @keyframes chatb { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* v229: headphone notice after pressing Play */
+.hsnote { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; background: color-mix(in srgb, var(--burgundy-dark) 94%, transparent); opacity: 0; transition: opacity .6s ease; cursor: pointer; }
+.hsnote.on { opacity: 1; }
+.hsnote p { margin: 0; font-size: 34px; font-weight: 500; letter-spacing: .04em; color: var(--ivory); text-align: center; }
+
+/* v230: headphone notice - solid burgundy, headset icon with soft sound waves */
+.hsnote { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: var(--burgundy-dark); transition: opacity .8s ease; }
+.hsnote .hsin { display: flex; flex-direction: column; align-items: center; gap: 34px; opacity: 0; transform: translateY(8px); transition: opacity 1.2s ease .25s, transform 1.2s ease .25s; }
+.hsnote.on .hsin { opacity: 1; transform: none; }
+.hsnote .hsic { width: 150px; height: auto; color: color-mix(in srgb, var(--ivory) 72%, transparent); }
+.hsnote .hsic .w { opacity: 0; animation: hswave 2.2s ease-in-out infinite; }
+.hsnote .hsic .w2 { animation-delay: .45s; }
+@keyframes hswave { 0%, 100% { opacity: 0; transform: translateX(0); } 40% { opacity: .9; } 80% { opacity: 0; transform: translateX(-5px); } }
+.hsnote .hsic .w.r { animation-name: hswaver; }
+@keyframes hswaver { 0%, 100% { opacity: 0; transform: translateX(0); } 40% { opacity: .9; } 80% { opacity: 0; transform: translateX(5px); } }
+.hsnote p { color: color-mix(in srgb, var(--ivory) 80%, transparent); font-size: 30px; font-weight: 500; letter-spacing: .06em; }
+
+/* v231: sleeker headset silhouette */
+.hsnote .hsic { width: 230px; color: color-mix(in srgb, var(--ivory) 62%, transparent); }
+.hsnote .hsin { gap: 40px; }
+.hsnote p { font-size: 26px; font-weight: 400; letter-spacing: .16em; color: color-mix(in srgb, var(--ivory) 70%, transparent); }
+
+/* v232: opaque icon colour (the whole icon is dimmed with opacity, so the band/cup overlap does not show a lighter patch) */
+.hsnote .hsic { color: var(--ivory); opacity: .66; }
+
+/* v233: headset icon traced from the supplied artwork (viewBox units are ~6x smaller than before, so the wave travel is larger) */
+.hsnote .hsic { width: 250px; height: auto; }
+@keyframes hswave { 0%, 100% { opacity: 0; transform: translateX(0); } 40% { opacity: .9; } 80% { opacity: 0; transform: translateX(-34px); } }
+@keyframes hswaver { 0%, 100% { opacity: 0; transform: translateX(0); } 40% { opacity: .9; } 80% { opacity: 0; transform: translateX(34px); } }
+
+/* v234 headphone notice: no sound waves, headset swings side to side, larger text */
+.hsnote .hsic .w { display: none; }
+.hsnote .hsic { transform-origin: 50% 8%; animation: hsswing 2.6s ease-in-out infinite; }
+@keyframes hsswing { 0%, 100% { transform: rotate(-11deg); } 50% { transform: rotate(11deg); } }
+.hsnote .hsin { gap: 52px; }
+.hsnote p { font-size: 44px; font-weight: 500; letter-spacing: .1em; }
+
+/* v235 chat panel moved right so it no longer covers Seoyeon's face */
+.chat { left: 600px; }

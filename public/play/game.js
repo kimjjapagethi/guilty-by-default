@@ -424,6 +424,7 @@
   function scene(name) {
     smsHide();
     chatHide(true);
+    phoneStop();
     clearInterval(PHI);
     if (PHL) {
       root.removeAttribute("data-itemlock");
@@ -1082,7 +1083,25 @@
   }
   /* Thud: low rumble plus a short impact generated in code (no file). Adding fx:'thud' to a line plays it when that line starts and shakes the screen once */
   /* Phone ring: a two-tone ring chopped quickly into a tremolo (about 20 Hz), rung twice as "brrring - brrring" */
+  var RING = null; /* the ring that is sounding now: {out, nodes} so it can be cut off */
+  function phoneStop() {
+    var r = RING;
+    RING = null;
+    if (!r || !AU.ctx) return;
+    try {
+      var n = AU.ctx.currentTime;
+      r.out.gain.cancelScheduledValues(n);
+      r.out.gain.setValueAtTime(r.out.gain.value, n);
+      r.out.gain.linearRampToValueAtTime(0.0001, n + 0.06);
+      r.nodes.forEach(function (o) {
+        try {
+          o.stop(n + 0.08);
+        } catch (e) {}
+      });
+    } catch (e) {}
+  }
   function phone() {
+    phoneStop();
     var g0 = sfxVol();
     if (!g0) return;
     try {
@@ -1110,8 +1129,11 @@
       lfo.connect(ld);
       ld.connect(tr.gain);
       lfo.start(t);
+      var rn = [lfo];
+      RING = { out: out, nodes: rn };
       [1400, 1760].forEach(function (f) {
         var o = c.createOscillator();
+        rn.push(o);
         o.type = "sine";
         o.frequency.value = f;
         o.connect(tr);
@@ -1236,6 +1258,52 @@
       });
     } catch (e) {}
   }
+  function smsSent() {
+    /* outgoing message: one soft rising 'pop' with a short airy tail, clearly different from the incoming ding */
+    var g0 = sfxVol();
+    if (!g0) return;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      AU.ctx = AU.ctx || new C();
+      var c = AU.ctx,
+        t = c.currentTime + 0.01;
+      if (c.state === "suspended") c.resume();
+      var lp = c.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 3200;
+      lp.connect(c.destination);
+      var o = c.createOscillator(),
+        e = c.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(420, t);
+      o.frequency.exponentialRampToValueAtTime(840, t + 0.14);
+      e.gain.setValueAtTime(0.0001, t);
+      e.gain.linearRampToValueAtTime(0.22 * g0, t + 0.012);
+      e.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      o.connect(e);
+      e.connect(lp);
+      o.start(t);
+      o.stop(t + 0.3);
+      var n = c.createBufferSource(),
+        len = Math.floor(c.sampleRate * 0.18),
+        buf = c.createBuffer(1, len, c.sampleRate),
+        d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      n.buffer = buf;
+      var hp = c.createBiquadFilter(),
+        ng = c.createGain();
+      hp.type = "highpass";
+      hp.frequency.value = 2500;
+      ng.gain.setValueAtTime(0.0001, t + 0.04);
+      ng.gain.linearRampToValueAtTime(0.05 * g0, t + 0.07);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      n.connect(hp);
+      hp.connect(ng);
+      ng.connect(lp);
+      n.start(t + 0.04);
+    } catch (e) {}
+  }
   /* Chat UI (fx:'chat'): the lines of one cut that carry fx:'chat' are drawn as message bubbles (the father on the left with his photo and name, anyone else on the right). A blank line in the text starts a new bubble. The panel stays until the cut ends */
   var CHAT = null;
   function chatHide(now) {
@@ -1305,9 +1373,9 @@
         var b = el("div", "cb" + (anim ? " nw" : ""));
         b.textContent = t;
         if (anim) {
-          var dl = 0.15 + cnt * 0.45;
+          var dl = (them ? 0.7 : 0.15) + cnt * (them ? 1.3 : 0.5);
           b.style.setProperty("--d", dl + "s");
-          if (them) setTimeout(smsPing, Math.round(dl * 1000)); /* an incoming message: a ding for every bubble */
+          setTimeout(them ? smsPing : smsSent, Math.round(dl * 1000)); /* incoming: ding; outgoing (Seoyeon's reply): a softer 'sent' whoosh */
           cnt++;
         }
         bs.appendChild(b);
@@ -2145,6 +2213,13 @@
     });
   }
   function restart() {
+    /* Back to start / restart: music and sound-effect settings go back to the defaults (volume 0.7, not muted); the language setting is kept */
+    VOL.b = VOL.s = 0.7;
+    VOL.mb = VOL.ms = false;
+    try {
+      localStorage.removeItem("gbd_vol");
+    } catch (e) {}
+    applyVol();
     if (HOST) {
       /* Hard restart: reload the game iframe inside the host page. Everything (timers, DOM, module state, audio) starts from zero,
        * and fullscreen is held by the host, so it is not dropped. */
@@ -3440,7 +3515,7 @@
               /* the canvas is shown at HCS scale (centered, nudged down by HCTY), so the ring position is scaled the same way */
               gl.style.left = dk.offsetLeft + dk.offsetWidth / 2 + (dk.offsetWidth * HCG.x - dk.offsetWidth / 2) * HCS + "px";
               gl.style.top = dk.offsetTop + dk.offsetHeight * (0.5 + HCTY) + (dk.offsetHeight * HCG.y - dk.offsetHeight / 2) * HCS + "px";
-              gl.classList.add("on");
+              gl.classList.remove("on"); /* Seoyeon / Russo envelopes: the pulsing hit-point hint ring is not shown (the text hint stays) */
             } else if (dd && dd.sealGroup && d3.camera && performance.now() - gT0 < 2000) {
               gl.classList.remove("on");
             } else if (dd && dd.sealGroup && d3.camera) {
@@ -3734,7 +3809,7 @@
       if (ln.fx === "ring") {
         phone();
         if (o.phone) phoneModal();
-      }
+      } else if (!o.phone) phoneStop(); /* the next line after the ring: the ringing is cut off */
       if (ln.fx === "ping") smsPing(); /* notification sound only (no banner) */
       var chatN = chatShow(lines, i); /* chat bubbles of this cut so far (stay on screen across the lines that follow) */
       if (ln.fx === "chat") {
@@ -3767,7 +3842,7 @@
                   function () {
                     r("done");
                   },
-                  ln.fx === "chat" ? 900 + Math.min(2, Math.max(0, (chatN || 1) - 1)) * 450 : 900,
+                  ln.fx === "chat" ? 1500 + Math.min(2, Math.max(0, (chatN || 1) - 1)) * 1300 : 900,
                 );
               }),
               ep,
@@ -3991,10 +4066,39 @@
     return new Promise(function (res) {
       var p = el("button", "tbtn", "플레이"),
         s = el("button", "tbtn", "설정");
+      var started = false;
       function go() {
+        if (started) return;
+        started = true;
         startBgm();
         mobileLand();
-        res();
+        /* headphone notice: a dimmed screen with one line, held for a moment (a click skips it after 0.8 s), then the opening starts */
+        var hs = el(
+            "div",
+            "hsnote",
+            '<div class="hsin"><svg class="hsic" viewBox="-70 60 1796 1530" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M348 1543C319 1536 310 1527 283 1470C219 1339 166 1203 125 1066C112 1024 110 1014 115 998C118 986 120 983 135 964C140 957 140 953 140 915C139 875 140 878 129 866C114 851 111 840 112 806C123 420 441 112 830 113C1217 113 1531 420 1544 808C1545 840 1541 851 1527 866C1516 878 1517 875 1516 915C1516 953 1516 957 1521 964C1536 983 1538 986 1541 998C1546 1014 1545 1023 1532 1063C1503 1162 1463 1270 1421 1366C1395 1426 1360 1501 1351 1513C1315 1568 1230 1543 1230 1477C1230 1460 1230 1458 1251 1415C1312 1290 1365 1155 1401 1034C1419 975 1423 967 1451 953C1466 946 1466 945 1466 906C1465 876 1466 878 1455 866C1441 852 1439 843 1438 812C1423 362 953 82 552 285C353 385 226 585 218 812C217 843 215 851 201 866C190 878 191 877 190 905C190 945 190 945 207 954C233 968 238 976 253 1027C294 1162 343 1288 406 1416C424 1455 427 1462 427 1477C427 1519 388 1551 348 1543ZM497 1466C466 1459 454 1442 403 1324C344 1190 275 996 275 965C275 928 305 903 369 887C409 877 430 880 449 898C460 908 461 910 490 986C523 1072 551 1144 582 1220C642 1370 638 1360 638 1375C638 1405 622 1424 576 1447C540 1465 515 1471 497 1466ZM1128 1465C1082 1453 1036 1425 1025 1403C1012 1378 1013 1372 1045 1294C1092 1177 1121 1103 1164 990C1194 913 1194 911 1203 902C1222 881 1246 876 1287 887C1358 905 1388 934 1379 978C1361 1067 1227 1405 1194 1445C1177 1465 1154 1472 1128 1465Z"/><g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"><path class="w w1" d="M137 1128A290 290 0 0 0 137 1372"/><path class="w w2" d="M47 1085A390 390 0 0 0 47 1415"/><path class="w w1 r" d="M1519 1128A290 290 0 0 1 1519 1372"/><path class="w w2 r" d="M1609 1085A390 390 0 0 1 1609 1415"/></g></svg><p>헤드셋 착용을 권장드립니다.</p></div>',
+          ),
+          t0 = Date.now(),
+          fin = false;
+        if (LANG === "en") hs.firstChild.textContent = "We recommend wearing headphones.";
+        function done() {
+          if (fin) return;
+          fin = true;
+          res(); /* the opening starts underneath while the burgundy screen is still opaque, then it fades away */
+          setTimeout(function () {
+            hs.classList.remove("on");
+            setTimeout(function () {
+              hs.remove();
+            }, 800);
+          }, 350);
+        }
+        hs.addEventListener("click", function () {
+          if (Date.now() - t0 > 800) done();
+        });
+        document.body.appendChild(hs);
+        void hs.offsetWidth;
+        hs.classList.add("on");
+        setTimeout(done, 3800);
       }
       p.onclick = go;
       s.onclick = openSettings;
