@@ -2157,3 +2157,13 @@ html[lang="en"] .hsnote p { letter-spacing: -.02em; }
 /* v257 opening: flat burgundy behind the panels (the radial gradient darkened the bottom); Korean headset notice letter-spacing tighter */
 #back.pmode { background: var(--burgundy-dark); }
 html[lang="ko"] .hsnote p { letter-spacing: .02em; }
+
+/* ---- dim screens fill the whole viewport (letterbox included) ----
+   The stage (#canvas) is a scaled 1600x900 box, so a dim that is inside it stops at the stage edge. #dimfill is a fixed layer under the stage
+   with a hole exactly where the stage is; it shows the same dim colour only while an in-stage dim is open. */
+#dimfill { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .5s ease; background: rgba(24,12,16,.78);
+  -webkit-clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--cvx, 0px) var(--cvy, 0px), var(--cvx, 0px) calc(var(--cvy, 0px) + var(--cvh, 100%)), calc(var(--cvx, 0px) + var(--cvw, 100%)) calc(var(--cvy, 0px) + var(--cvh, 100%)), calc(var(--cvx, 0px) + var(--cvw, 100%)) var(--cvy, 0px), var(--cvx, 0px) var(--cvy, 0px));
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--cvx, 0px) var(--cvy, 0px), var(--cvx, 0px) calc(var(--cvy, 0px) + var(--cvh, 100%)), calc(var(--cvx, 0px) + var(--cvw, 100%)) calc(var(--cvy, 0px) + var(--cvh, 100%)), calc(var(--cvx, 0px) + var(--cvw, 100%)) var(--cvy, 0px), var(--cvx, 0px) var(--cvy, 0px)); }
+html:has(.itm:not(.out) .itm-dim) #dimfill { opacity: 1; background: rgba(24,12,16,.78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+html:has(.logp) #dimfill { opacity: 1; background: rgba(24,12,16,.82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html:has(.skh.on) #dimfill { opacity: 1; background: rgba(0,0,0,.62); }

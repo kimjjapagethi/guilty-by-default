@@ -364,6 +364,11 @@
       "px) scale(" +
       s +
       ")";
+    var rs = root.style; /* where the 1600x900 stage sits: the letterbox dim layer (#dimfill) leaves exactly this rectangle open */
+    rs.setProperty("--cvx", Math.round((W - 1600 * s) / 2) + "px");
+    rs.setProperty("--cvy", Math.round((H - 900 * s) / 2) + "px");
+    rs.setProperty("--cvw", Math.round(1600 * s) + "px");
+    rs.setProperty("--cvh", Math.round(900 * s) + "px");
     cv.style.transform = t;
     if (uiEl) uiEl.style.transform = t;
     if (hudEl) hudEl.style.transform = t;
@@ -395,6 +400,9 @@
   fxEl.innerHTML =
     '<div class="layer shade dn"></div><div class="layer shade up"></div><div class="layer scrim dim"></div>';
   backEl.parentNode.insertBefore(fxEl, backEl.nextSibling);
+  var dimFill = el("div", ""); /* letterbox dim: every in-stage dim (item viewer, log, skip hint) is repeated outside the stage so it fills the whole screen at any aspect ratio (see #dimfill in game.css) */
+  dimFill.id = "dimfill";
+  document.body.appendChild(dimFill);
   function fxSet(shade, scrim, tall) {
     fxEl.setAttribute("data-shade", shade || "");
     fxEl.setAttribute("data-scrim", scrim ? "1" : "");
@@ -455,6 +463,7 @@
     smsHide();
     chatHide(true);
     phoneStop();
+    sfxStop();
     clearInterval(PHI);
     if (PHL) {
       root.removeAttribute("data-itemlock");
@@ -914,6 +923,7 @@
   function sfxVol() {
     return VOL.ms ? 0 : Math.min(1, VOL.s * SFX_K);
   } /* sound effects */
+  var BGM_GAIN = { sy_theme: 1.68, em_theme: 0.81, ru_theme: 0.57, true_ending: 0.48, title_bgm: 1.02 };
   var BGM_K = 0.3,
     SFX_K = 1.25; /* BGM plays at 30% of the settings volume; SFX at 1.25x (max 1) */
   function applyVol() {
@@ -972,7 +982,7 @@
     a.loop = true;
     a.volume = 0;
     a.__src = src;
-    a.__k = /sy_theme/.test(src) ? 1.68 : 1; /* loudness match: sy_theme is -24.2 LUFS vs about -19.6 for the other BGM */
+    a.__k = BGM_GAIN[(src.match(/([a-z_]+)\.mp3/) || [])[1]] || 1; /* loudness match to opening_bgm (-19.7 LUFS): sy_theme -24.2, em_theme -17.9, ru_theme -14.8, true_ending -13.4, title_bgm -19.5 */
     a.onerror = function () {
       if (AU.bgm === a) AU.bgm = old;
     };
@@ -1299,6 +1309,380 @@
       }
     } catch (er) {}
   }
+  /* ---- Story sound effects (a line's "sfx": "<name>", optional "sfxDelay": ms). Synthesized with Web Audio; if media/sfx/<name>.mp3 exists it is used instead. Every effect is cut off when the next log (line / cut) starts. ---- */
+  var SFXN = null,
+    SFXFILES = {},
+    SFXNB = null;
+  function sfxStop() {
+    var n = SFXN;
+    SFXN = null;
+    if (!n) return;
+    n.timers.forEach(clearTimeout);
+    try {
+      if (n.aud) {
+        n.aud.pause();
+      }
+      if (n.out && AU.ctx) {
+        var t = AU.ctx.currentTime;
+        n.out.gain.cancelScheduledValues(t);
+        n.out.gain.setValueAtTime(n.out.gain.value, t);
+        n.out.gain.linearRampToValueAtTime(0.0001, t + 0.05);
+        n.srcs.forEach(function (s) {
+          try {
+            s.stop(t + 0.08);
+          } catch (e) {}
+        });
+      }
+    } catch (e) {}
+    phoneStop();
+  }
+  var SFXS = {
+    paper_tear: function (K) {
+      /* ripping paper: a run of fast, bright noise crackles that swells and fades */
+      var t = K.t + 0.02;
+      for (var k = 0; k < 46; k++) {
+        var x = k / 46,
+          bell = Math.sin(Math.PI * Math.min(1, x * 1.05)),
+          tt = t + x * 0.95 + Math.random() * 0.012;
+        K.burst(tt, 0.016 + Math.random() * 0.02, 2200 + Math.random() * 5200, 0.9, (0.25 + Math.random() * 0.55) * (0.35 + bell * 0.65), "bandpass");
+      }
+      K.noiseEnv(t, 0.95, 3500, "highpass", 0.1, 0.3);
+      K.burst(t + 1.02, 0.1, 3000, 0.8, 0.25, "bandpass");
+    },
+    footsteps: function (K) {
+      /* a man walking closer on a hard floor: steps get louder */
+      for (var k = 0; k < 14; k++) {
+        var tt = K.t + 0.05 + k * 0.62 + (Math.random() - 0.5) * 0.03,
+          v = 0.3 + 0.7 * (k / 13);
+        K.burst(tt, 0.1, 320 + Math.random() * 120, 0.8, 0.7 * v, "lowpass");
+        K.burst(tt + 0.012, 0.03, 1700, 1.2, 0.22 * v, "bandpass");
+        K.tone("sine", 95, 48, tt, 0.13, 0.65 * v);
+      }
+    },
+    heels: function (K) {
+      /* heels clicking on a hallway floor */
+      for (var k = 0; k < 12; k++) {
+        var tt = K.t + 0.05 + k * 0.5 + (k % 2 ? 0.02 : 0),
+          f = k % 2 ? 2900 : 3300;
+        K.burst(tt, 0.03, f, 3, 0.8, "bandpass");
+        K.tone("sine", k % 2 ? 1650 : 1850, 1300, tt, 0.07, 0.22);
+        K.tone("sine", 230, 150, tt, 0.06, 0.3);
+      }
+    },
+    alarm_ding: function (K) {
+      /* "ti-rong~": a two-note notification chime */
+      K.bell(K.t + 0.02, 1046.5, 0.5, 0.35);
+      K.bell(K.t + 0.15, 1568, 0.55, 1.1);
+    },
+    paper_flutter: function (K) {
+      /* a newspaper being flipped open: an airy swoosh and a few soft flaps */
+      var t = K.t + 0.02;
+      K.noiseEnv(t, 0.45, 1800, "bandpass", 0.28, 0.6);
+      [0.12, 0.27, 0.41, 0.56].forEach(function (d, i) {
+        K.burst(t + d, 0.09, 1300 + i * 250, 0.7, 0.55 - i * 0.1, "bandpass");
+        K.burst(t + d + 0.02, 0.05, 4200, 0.9, 0.2 - i * 0.03, "bandpass");
+      });
+      K.noiseEnv(t + 0.55, 0.5, 3000, "highpass", 0.1, 0.4);
+    },
+    camera_click: function (K) {
+      K.burst(K.t + 0.01, 0.02, 2800, 1.5, 0.9, "bandpass");
+      K.burst(K.t + 0.06, 0.05, 1000, 1.2, 0.8, "bandpass");
+      K.tone("sine", 160, 90, K.t + 0.06, 0.06, 0.25);
+    },
+    camera_flashes: function (K) {
+      /* many cameras clicking, like a press conference */
+      K.flashes(K.t, 3.8, 34, 0.85);
+    },
+    crowd_flash: function (K) {
+      K.murmur(K.t, 4.6, 0.5);
+      K.flashes(K.t + 0.3, 4.0, 24, 0.55);
+    },
+    sigh_m: function (K) {
+      K.sigh(K.t + 0.02, 120, 98, 520, 1000, 1.0);
+    },
+    sigh_f: function (K) {
+      K.sigh(K.t + 0.02, 235, 190, 720, 1250, 0.85);
+    },
+    tv_static: function (K) {
+      /* a TV hissing on */
+      var t = K.t + 0.02,
+        c = K.c,
+        g = c.createGain(),
+        hp = c.createBiquadFilter(),
+        bp = c.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 700;
+      bp.type = "bandpass";
+      bp.frequency.value = 3600;
+      bp.Q.value = 0.45;
+      var s = K.noiseSrc(t, 2.5);
+      s.connect(hp);
+      hp.connect(bp);
+      bp.connect(g);
+      g.connect(K.out);
+      g.gain.setValueAtTime(0.0001, t);
+      var x = t;
+      while (x < t + 2.2) {
+        g.gain.setValueAtTime(0.12 + Math.random() * 0.3, x);
+        x += 0.03 + Math.random() * 0.06;
+      }
+      g.gain.setValueAtTime(0.0001, t + 2.35);
+      K.burst(t, 0.12, 2000, 0.5, 0.9, "bandpass");
+      K.tone("sine", 118, 118, t, 2.3, 0.07);
+    },
+    shop_bell: function (K) {
+      /* "ding-a-ling": the little bell over a shop door */
+      [0, 0.11, 0.2, 0.31].forEach(function (d, i) {
+        K.bell(K.t + 0.02 + d, 2350 + (i % 2) * 60, 0.5 - i * 0.08, 0.9, true);
+      });
+    },
+    crowd_phone: function (K) {
+      K.murmur(K.t, 4.2, 0.55);
+      K.timers.push(
+        setTimeout(function () {
+          if (SFXN === K.N) phone();
+        }, 700),
+      );
+    },
+    knock: function (K) {
+      [0, 0.3, 0.6].forEach(function (d, i) {
+        var tt = K.t + 0.03 + d;
+        K.tone("sine", 200, 105, tt, 0.1, 0.9 - i * 0.05);
+        K.burst(tt, 0.03, 1100, 2, 0.7, "bandpass");
+        K.burst(tt, 0.05, 420, 1, 0.5, "lowpass");
+      });
+    },
+    desk_slam: function (K) {
+      var t = K.t + 0.01;
+      K.tone("sine", 125, 42, t, 0.55, 1.0);
+      K.burst(t, 0.28, 520, 0.8, 0.9, "lowpass");
+      K.burst(t, 0.03, 2000, 1.2, 0.8, "bandpass");
+      [0.1, 0.18, 0.29, 0.4].forEach(function (d) {
+        K.burst(t + d, 0.04, 4200 + Math.random() * 1500, 0.9, 0.16, "bandpass");
+      });
+    },
+    crying_f: function (K) {
+      /* a woman sobbing: three voiced sobs with gasps between them */
+      var t = K.t + 0.05;
+      for (var k = 0; k < 3; k++) {
+        var s = t + k * 1.15;
+        K.burst(s, 0.22, 1300, 1, 0.3, "bandpass");
+        K.voice(s + 0.2, 330 - k * 15, 240 - k * 10, 0.6, 700, 1300, 0.55, 3);
+      }
+      K.burst(t + 3.5, 0.08, 2500, 2, 0.25, "bandpass");
+      K.burst(t + 3.75, 0.06, 2500, 2, 0.2, "bandpass");
+    },
+    doorbell: function (K) {
+      doorbell();
+    },
+  };
+  function sfxStart(name, delay) {
+    if (!SFXS[name] || window.__gbdFF || root.hasAttribute("data-paused")) return;
+    var g0 = sfxVol();
+    if (!g0) return;
+    sfxStop();
+    var N = { out: null, srcs: [], timers: [], aud: null };
+    SFXN = N;
+    var go = function () {
+      if (SFXN !== N) return;
+      if (SFXFILES[name]) {
+        try {
+          var a = new Audio("media/sfx/" + name + ".mp3");
+          a.volume = Math.min(1, g0);
+          a.play().catch(function () {});
+          N.aud = a;
+        } catch (e) {}
+        return;
+      }
+      try {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return;
+        AU.ctx = AU.ctx || new C();
+        var c = AU.ctx;
+        if (c.state === "suspended") c.resume();
+        var out = c.createGain(),
+          comp = c.createDynamicsCompressor();
+        out.gain.value = 0.9 * g0;
+        out.connect(comp);
+        comp.connect(c.destination);
+        N.out = out;
+        if (!SFXNB) {
+          SFXNB = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+          var d = SFXNB.getChannelData(0);
+          for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+        var K = { c: c, out: out, t: c.currentTime, N: N, timers: N.timers };
+        var push = function (s) {
+          N.srcs.push(s);
+          return s;
+        };
+        K.noiseSrc = function (t0, dur) {
+          var s = c.createBufferSource();
+          s.buffer = SFXNB;
+          s.loop = true;
+          s.start(t0, Math.random() * 1.5);
+          s.stop(t0 + dur + 0.05);
+          return push(s);
+        };
+        K.burst = function (t0, dur, f, q, peak, type) {
+          var s = K.noiseSrc(t0, dur),
+            fl = c.createBiquadFilter(),
+            g = c.createGain();
+          fl.type = type || "bandpass";
+          fl.frequency.value = f;
+          fl.Q.value = q || 1;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(peak, t0 + Math.min(0.004, dur * 0.2));
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          s.connect(fl);
+          fl.connect(g);
+          g.connect(out);
+        };
+        K.noiseEnv = function (t0, dur, f, type, peak, q) {
+          var s = K.noiseSrc(t0, dur),
+            fl = c.createBiquadFilter(),
+            g = c.createGain();
+          fl.type = type;
+          fl.frequency.value = f;
+          fl.Q.value = q || 1;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(peak, t0 + dur * 0.3);
+          g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+          s.connect(fl);
+          fl.connect(g);
+          g.connect(out);
+        };
+        K.tone = function (type, f1, f2, t0, dur, peak) {
+          var o = push(c.createOscillator()),
+            g = c.createGain();
+          o.type = type;
+          o.frequency.setValueAtTime(f1, t0);
+          o.frequency.exponentialRampToValueAtTime(Math.max(1, f2), t0 + dur);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(peak, t0 + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          o.connect(g);
+          g.connect(out);
+          o.start(t0);
+          o.stop(t0 + dur + 0.05);
+        };
+        K.bell = function (t0, f, peak, dec, metal) {
+          var P = metal ? [[1, 1, 1], [2.4, 0.5, 0.7], [3.9, 0.35, 0.5], [5.7, 0.2, 0.35]] : [[1, 1, 1], [2, 0.3, 0.5], [3.01, 0.1, 0.3]];
+          P.forEach(function (p) {
+            var o = push(c.createOscillator()),
+              g = c.createGain();
+            o.type = "sine";
+            o.frequency.value = f * p[0];
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(peak * p[1], t0 + 0.005);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dec * p[2]);
+            o.connect(g);
+            g.connect(out);
+            o.start(t0);
+            o.stop(t0 + dec * p[2] + 0.05);
+          });
+        };
+        K.flashes = function (t0, dur, n, peak) {
+          var x = 0;
+          for (var k = 0; k < n; k++) {
+            var u = k / n,
+              dens = 0.25 + 0.75 * Math.sin(Math.PI * Math.min(1, u * 1.1)),
+              tt = t0 + u * dur + Math.random() * (dur / n) * 0.9;
+            K.burst(tt, 0.02, 2400 + Math.random() * 900, 1.5, peak * dens * (0.5 + Math.random() * 0.5), "bandpass");
+            K.burst(tt + 0.035, 0.04, 850 + Math.random() * 300, 1.2, peak * dens * 0.8 * (0.5 + Math.random() * 0.5), "bandpass");
+            if (k % 5 === 0) K.tone("sine", 7000, 3200, tt, 0.22, 0.04 * peak);
+          }
+        };
+        K.murmur = function (t0, dur, peak) {
+          for (var v = 0; v < 7; v++) {
+            var s = K.noiseSrc(t0, dur),
+              fl = c.createBiquadFilter(),
+              g = c.createGain();
+            fl.type = "bandpass";
+            fl.frequency.value = 280 + Math.random() * 1100;
+            fl.Q.value = 3.5;
+            g.gain.setValueAtTime(0.0001, t0);
+            var x = t0;
+            while (x < t0 + dur) {
+              g.gain.linearRampToValueAtTime((0.2 + Math.random() * 0.8) * peak * 0.35, x + 0.1);
+              x += 0.12 + Math.random() * 0.3;
+            }
+            g.gain.linearRampToValueAtTime(0.0001, t0 + dur + 0.2);
+            s.connect(fl);
+            fl.connect(g);
+            g.connect(out);
+          }
+        };
+        K.voice = function (t0, f1, f2, dur, fa, fb, peak, pulses) {
+          var o = push(c.createOscillator()),
+            lfo = push(c.createOscillator()),
+            ld = c.createGain(),
+            g = c.createGain(),
+            am = c.createGain(),
+            b1 = c.createBiquadFilter(),
+            b2 = c.createBiquadFilter();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(f1, t0);
+          o.frequency.linearRampToValueAtTime(f2, t0 + dur);
+          lfo.type = "sine";
+          lfo.frequency.value = 5.5;
+          ld.gain.value = f1 * 0.03;
+          lfo.connect(ld);
+          ld.connect(o.frequency);
+          b1.type = "bandpass";
+          b1.frequency.value = fa;
+          b1.Q.value = 5;
+          b2.type = "bandpass";
+          b2.frequency.value = fb;
+          b2.Q.value = 6;
+          o.connect(b1);
+          o.connect(b2);
+          var mix = c.createGain();
+          mix.gain.value = 1;
+          b1.connect(mix);
+          b2.connect(mix);
+          mix.connect(am);
+          am.connect(g);
+          g.connect(out);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(peak, t0 + 0.08);
+          g.gain.linearRampToValueAtTime(peak * 0.8, t0 + dur * 0.7);
+          g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+          if (pulses) {
+            var step = dur / (pulses * 2);
+            am.gain.setValueAtTime(1, t0);
+            for (var k = 0; k < pulses; k++) {
+              am.gain.setValueAtTime(0.35, t0 + step * (2 * k + 1));
+              am.gain.setValueAtTime(1, t0 + step * (2 * k + 2));
+            }
+          }
+          o.start(t0);
+          lfo.start(t0);
+          o.stop(t0 + dur + 0.05);
+          lfo.stop(t0 + dur + 0.05);
+        };
+        K.sigh = function (t0, f1, f2, fa, fb, sc) {
+          /* inhale, then a breathy, falling exhale */
+          K.noiseEnv(t0, 0.5 * sc, 900, "bandpass", 0.18, 0.7);
+          K.noiseEnv(t0 + 0.55 * sc, 1.2 * sc, 800, "bandpass", 0.45, 0.6);
+          K.voice(t0 + 0.65 * sc, f1, f2, 0.95 * sc, fa, fb, 0.32, 0);
+        };
+        SFXS[name](K);
+      } catch (e) {}
+    };
+    if (delay > 0) N.timers.push(setTimeout(go, delay));
+    else go();
+  }
+  try {
+    Object.keys(SFXS).forEach(function (n) {
+      if (n === "doorbell") return;
+      fetch("media/sfx/" + n + ".mp3", { method: "HEAD" })
+        .then(function (r) {
+          if (r.ok) SFXFILES[n] = 1;
+        })
+        .catch(function () {});
+    });
+  } catch (e) {}
   function smsPing() {
     var g0 = sfxVol();
     if (!g0) return;
@@ -1652,6 +2036,7 @@
   }
   /* Screen-transition and appearance sounds (all soft sounds made in code): air = wind-like sweep (up when entering / down when leaving), pop = as cards appear one by one (higher pitch for larger n), swell = when the chosen character fills the screen */
   function ui(kind, n) {
+    if (kind === "ending" && n === "tru") return; /* the true ending is silent apart from its theme music and the typewriter */
     var g0 = sfxVol();
     if (!g0) return;
     try {
@@ -3533,9 +3918,10 @@
           bl.remove();
         }, 6200);
       } /* true ending: a warm light spreads and then settles */
-      setTimeout(function () {
-        ui("ending", o.mark.tru ? "tru" : "");
-      }, 200);
+      if (!o.mark.tru)
+        setTimeout(function () {
+          ui("ending", "");
+        }, 200); /* the true ending has no entrance sound (only its theme music) */
       var mk = el(
         "div",
         "endmark intro" + (o.mark.tru ? " tru" : ""),
@@ -4206,6 +4592,8 @@
         phone();
         if (o.phone) phoneModal();
       } else if (!o.phone) phoneStop(); /* the next line after the ring: the ringing is cut off */
+      sfxStop(); /* the previous log's effect ends when this one starts */
+      if (ln.sfx) sfxStart(ln.sfx, +VX(ln, "sfxDelay") || 0);
       if (ln.fx === "vib") vib();
       if (ln.fx === "ping") smsPing(); /* notification sound only (no banner) */
       var chatN = chatShow(lines, i); /* chat bubbles of this cut so far (stay on screen across the lines that follow) */
@@ -4311,6 +4699,7 @@
         }
       } /* item effect after this line ends */
     }
+    sfxStop();
     smsHide();
     chatHide();
     if (!lines.length && !o.profile && (await G(hold(0, true), ep)) === "back") return "back";
@@ -4461,11 +4850,11 @@
     im.onerror = function () {
       backEl.className = "ph";
     };
-    im.src = "media/common/s0_delivered.webp";
+    im.src = "media/common/front_page_cover.webp";
     var _imerr = im.onerror;
     im.onerror = function () {
       im.onerror = _imerr;
-      im.src = "media/common/s0_delivered.png";
+      im.src = "media/common/front_page.png";
     };
     fxSet("dn");
     var box = el(
@@ -4907,6 +5296,7 @@
       await G(loadScreen(segUrls([e], 0), my), ep);
       if (my !== run) return;
     }
+    if (isTrue(e)) setBgm("media/audio/true_ending.mp3"); /* the true ending has its own theme */
     liftBo(); /* the sunken screen slowly brightens into the ending scene */
     CANBACK = false;
     LI = 0;
