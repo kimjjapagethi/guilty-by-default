@@ -6,13 +6,13 @@
  },
  "audio": {
   "bgm": "",
-  "opening": "media/opening_bgm.mp3",
-  "click": "media/click.mp3"
+  "opening": "media/audio/opening_bgm.mp3",
+  "click": "media/audio/click.mp3"
  },
  "opening": [
   {
    "id": "S0-B",
-   "src": "media/Opening2.png",
+   "src": "media/_unused/Opening2.png",
    "desc": "오프닝 직후 브리핑 — 뉴스 스크롤 화면.\n30분 배달하라는 명령에 진짜 노인을 밀어버린 머시기~\n피의자는 피자 가게 사장?!",
    "lead": 0,
    "right": false,
@@ -68,7 +68,7 @@
   },
   {
    "id": "S0-2",
-   "src": "media/Opening3.png",
+   "src": "media/_unused/Opening3.png",
    "desc": "S#0 (이어서). 델리-04가 현관문 앞에 피자 상자를 내려놓는다.\n휴머노이드 델리-04가 팔과 다리로 강하게 전진해, 강철 팔로 노신사의 측면을 의도적으로 밀쳐낸다. 계단 아래로 구르는 노신사. 쓰러진 노신사 옆을 지나, 델리-04는 현관문 앞에 피자 상자를 내려놓는다.\n\n[화면 문구]\n배달이 완료되었습니다! 고객님, 따뜻한 피자와 함께 행복한 시간 되세요! ★5.0",
    "lead": 0,
    "right": false,
@@ -114,7 +114,7 @@
   },
   {
    "id": "S0-C",
-   "src": "media/Opening4.png",
+   "src": "media/_unused/Opening4.png",
    "desc": "기사 가장 하단에 소개 카드 컷",
    "lead": 0,
    "right": false,
@@ -171,7 +171,7 @@
   },
   {
    "id": "S0-C",
-   "src": "media/burgandy wall.png",
+   "src": "media/common/burgandy wall.png",
    "desc": "기사 가장 하단에 소개 카드 컷",
    "lead": 0,
    "right": false,
@@ -239,7 +239,7 @@
   },
   {
    "id": "S0-D",
-   "src": "media/Opening5.png",
+   "src": "media/_unused/Opening5.png",
    "desc": "오프닝 마지막 — 길바디가 AI의 시선을 이어받아 '길티 바이 디폴트'를 설명하는 컷.",
    "lead": 0,
    "right": false,
@@ -302,7 +302,7 @@
   },
   {
    "id": "S0-D",
-   "src": "media/Opening6.png",
+   "src": "media/_unused/Opening6.png",
    "desc": "오프닝 마지막 — 길바디가 AI의 시선을 이어받아 '길티 바이 디폴트'를 설명하는 컷.",
    "lead": 0,
    "right": false,
@@ -387,7 +387,7 @@
    "intro": [
     {
      "id": "A-S1",
-     "src": "media/SY_S1.png",
+     "src": "media/seoyeon/SY_S1.png",
      "desc": "S#A1. 서연의 자취방 - 사고 2시간 전 - 저녁",
      "lead": 500,
      "right": false,
@@ -409,7 +409,7 @@
     },
     {
      "id": "A-S1",
-     "src": "media/SY_S1.png",
+     "src": "media/seoyeon/SY_S1.png",
      "desc": "S#A1. 서연의 자취방 - 사고 2시간 전 - 저녁",
      "lead": 500,
      "right": false,
@@ -451,7 +451,7 @@
     },
     {
      "id": "A-S2",
-     "src": "media/burgandy wall.png",
+     "src": "media/common/burgandy wall.png",
      "desc": "S#A2. 끼익 쾅 (소리?)",
      "lead": 0,
      "right": false,
@@ -479,7 +479,7 @@
     },
     {
      "id": "A-S2",
-     "src": "media/burgandy wall.png",
+     "src": "media/common/burgandy wall.png",
      "desc": "S#A2. 끼익 쾅 (소리?)",
      "lead": 0,
      "right": false,
@@ -507,7 +507,7 @@
     },
     {
      "id": "A-S2",
-     "src": "media/burgandy wall.png",
+     "src": "media/common/burgandy wall.png",
      "desc": "S#A2. 끼익 쾅 (소리?)",
      "lead": 0,
      "right": false,
@@ -535,7 +535,7 @@
     },
     {
      "id": "A-S2",
-     "src": "media/burgandy wall.png",
+     "src": "media/common/burgandy wall.png",
      "desc": "S#A2. 끼익 쾅 (소리?)",
      "lead": 0,
      "right": false,
@@ -551,7 +551,7 @@
     },
     {
      "id": "A-S3",
-     "src": "media/SY_S2.png",
+     "src": "media/seoyeon/SY_S2.png",
      "desc": "",
      "lead": 0,
      "right": false,
@@ -580,7 +580,7 @@
     },
     {
      "id": "A-S3",
-     "src": "media/SY_S2.png",
+     "src": "media/seoyeon/SY_S2.png",
      "desc": "",
      "lead": 0,
      "right": false,
@@ -614,7 +614,7 @@
     },
     {
      "id": "A-S3",
-     "src": "media/SY_S2.png",
+     "src": "media/seoyeon/SY_S2.png",
      "desc": "",
      "lead": 0,
      "right": false,
@@ -630,7 +630,7 @@
     },
     {
      "id": "A-S3",
-     "src": "media/SY_S2.png",
+     "src": "media/seoyeon/SY_S2.png",
      "desc": "",
      "lead": 0,
      "right": false,
@@ -685,7 +685,7 @@
     [
      {
       "id": "A-R1",
-      "src": "media/SY_C1-1.png",
+      "src": "media/seoyeon/SY_C1-1.png",
       "desc": "1차 선택 직후 단기 파장 — 합의서에 서명한 뒤",
       "lead": 0,
       "right": false,
@@ -715,7 +715,7 @@
     [
      {
       "id": "A-R2",
-      "src": "media/SY_C1-2.png",
+      "src": "media/seoyeon/SY_C1-2.png",
       "desc": "1차 선택 직후 단기 파장 — 합의서를 찢은 뒤",
       "lead": 0,
       "right": false,
@@ -745,7 +745,7 @@
     [
      {
       "id": "A-R3",
-      "src": "media/SY_C1-3.png",
+      "src": "media/seoyeon/SY_C1-3.png",
       "desc": "1차 선택 직후 단기 파장 — 사장을 고발한 뒤",
       "lead": 0,
       "right": false,
@@ -776,7 +776,7 @@
    "mid": [
     {
      "id": "A-S3a",
-     "src": "media/SY_S3.png",
+     "src": "media/seoyeon/SY_S3.png",
      "desc": "S#A3. 법원 앞 계단 & 국회 청문회 대기실 - 크로스 씬 - 낮",
      "lead": 0,
      "right": false,
@@ -810,7 +810,7 @@
     },
     {
      "id": "A-S3a",
-     "src": "media/SY_S3.png",
+     "src": "media/seoyeon/SY_S3.png",
      "desc": "S#A3. 법원 앞 계단 & 국회 청문회 대기실 - 크로스 씬 - 낮",
      "lead": 0,
      "right": false,
@@ -844,7 +844,7 @@
     },
     {
      "id": "A-S3a",
-     "src": "media/SY_S3.png",
+     "src": "media/seoyeon/SY_S3.png",
      "desc": "S#A3. 법원 앞 계단 & 국회 청문회 대기실 - 크로스 씬 - 낮",
      "lead": 0,
      "right": false,
@@ -871,7 +871,7 @@
     },
     {
      "id": "A-S3a",
-     "src": "media/SY_S3.png",
+     "src": "media/seoyeon/SY_S3.png",
      "desc": "S#A3. 법원 앞 계단 & 국회 청문회 대기실 - 크로스 씬 - 낮",
      "lead": 0,
      "right": false,
@@ -905,7 +905,7 @@
     },
     {
      "id": "A-S3b",
-     "src": "media/SY_S4.png",
+     "src": "media/seoyeon/SY_S4.png",
      "desc": "S#A3 (이어서). 길티 바이 디폴트 대변인이 두 사람 사이로 걸어 들어온다.",
      "lead": 0,
      "right": false,
@@ -945,7 +945,7 @@
     },
     {
      "id": "A-S3b",
-     "src": "media/SY_S4.png",
+     "src": "media/seoyeon/SY_S4.png",
      "desc": "S#A3 (이어서). 길티 바이 디폴트 대변인이 두 사람 사이로 걸어 들어온다.",
      "lead": 0,
      "right": false,
@@ -967,7 +967,7 @@
     },
     {
      "id": "A-S3b",
-     "src": "media/SY_S4.png",
+     "src": "media/seoyeon/SY_S4.png",
      "desc": "S#A3 (이어서). 길티 바이 디폴트 대변인이 두 사람 사이로 걸어 들어온다.",
      "lead": 0,
      "right": false,
@@ -989,7 +989,7 @@
     },
     {
      "id": "A-S3b",
-     "src": "media/SY_S4.png",
+     "src": "media/seoyeon/SY_S4.png",
      "desc": "S#A3 (이어서). 길티 바이 디폴트 대변인이 두 사람 사이로 걸어 들어온다.",
      "lead": 0,
      "right": false,
@@ -1050,7 +1050,7 @@
      "id": "A-1",
      "name": "값비싼 침묵",
      "rule": "조합: A1-1/2/3 + A2-3",
-     "src": "media/SY_E1.png",
+     "src": "media/seoyeon/SY_E1.png",
      "desc": "엔딩 A-1 · 값비싼 침묵 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -1098,7 +1098,7 @@
      "id": "A-2",
      "name": "분풀이의 단두대",
      "rule": "조합: A1-1/2/3 + A2-1",
-     "src": "media/SY_E2.png",
+     "src": "media/seoyeon/SY_E2.png",
      "desc": "엔딩 A-2 · 분풀이의 단두대 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -1134,7 +1134,7 @@
      "id": "A-3",
      "name": "모순된 법정",
      "rule": "조합: A1-1 + A2-2",
-     "src": "media/SY_E3.png",
+     "src": "media/seoyeon/SY_E3.png",
      "desc": "엔딩 A-3 · 모순된 법정 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -1164,7 +1164,7 @@
      "id": "True Ending",
      "name": "끝나지 않는 바위 치기",
      "rule": "조합: A1-2 + A2-2",
-     "src": "media/SY_E4.png",
+     "src": "media/seoyeon/SY_E4.png",
      "desc": "엔딩 A-4 · 끝나지 않는 바위 치기 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -1200,7 +1200,7 @@
      "id": "A-5",
      "name": "희생양과 진짜 범인",
      "rule": "조합: A1-3 + A2-2",
-     "src": "media/SY_E5.png",
+     "src": "media/seoyeon/SY_E5.png",
      "desc": "엔딩 A-5 · 희생양과 진짜 범인 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -1248,7 +1248,7 @@
    "intro": [
     {
      "id": "B-S1",
-     "src": "media/RU_S1.png",
+     "src": "media/russo/RU_S1.png",
      "desc": "S#B1. 동네 상가 ‘루소 피자’ 주방 - 사고 직전 - 밤",
      "lead": 0,
      "right": false,
@@ -1270,7 +1270,7 @@
     },
     {
      "id": "B-S1",
-     "src": "media/RU_S2.png",
+     "src": "media/russo/RU_S2.png",
      "desc": "S#B1. 동네 상가 ‘루소 피자’ 주방 - 사고 직전 - 밤",
      "lead": 0,
      "right": false,
@@ -1298,7 +1298,7 @@
     },
     {
      "id": "B-S1",
-     "src": "media/RU_S3.png",
+     "src": "media/russo/RU_S3.png",
      "desc": "S#B1. 동네 상가 ‘루소 피자’ 주방 - 사고 직전 - 밤",
      "lead": 0,
      "right": false,
@@ -1315,7 +1315,7 @@
     },
     {
      "id": "B-S1",
-     "src": "media/RU_S3.png",
+     "src": "media/russo/RU_S3.png",
      "desc": "S#B1. 동네 상가 ‘루소 피자’ 주방 - 사고 직전 - 밤",
      "lead": 0,
      "right": false,
@@ -1337,7 +1337,7 @@
     },
     {
      "id": "B-S2p",
-     "src": "media/RU_S4.png",
+     "src": "media/russo/RU_S4.png",
      "desc": "S#B2 (통화). 전화를 받은 뒤 장면",
      "lead": 0,
      "right": false,
@@ -1367,7 +1367,7 @@
     },
     {
      "id": "B-S2p",
-     "src": "media/RU_S4.png",
+     "src": "media/russo/RU_S4.png",
      "desc": "S#B2 (통화). 전화를 받은 뒤 장면",
      "lead": 0,
      "right": false,
@@ -1384,7 +1384,7 @@
     },
     {
      "id": "B-S2p",
-     "src": "media/RU_S5.png",
+     "src": "media/russo/RU_S5.png",
      "desc": "S#B2 (통화). 전화를 받은 뒤 장면",
      "lead": 0,
      "right": false,
@@ -1407,7 +1407,7 @@
     },
     {
      "id": "B-S2p",
-     "src": "media/RU_S5.png",
+     "src": "media/russo/RU_S5.png",
      "desc": "S#B2 (통화). 전화를 받은 뒤 장면",
      "lead": 0,
      "right": false,
@@ -1457,7 +1457,7 @@
     [
      {
       "id": "B-R1",
-      "src": "media/RU_C1-1.png",
+      "src": "media/russo/RU_C1-1.png",
       "desc": "1차 선택 직후 단기 파장 — 로그를 공개한 뒤",
       "lead": 0,
       "right": false,
@@ -1479,7 +1479,7 @@
      },
      {
       "id": "B-R1",
-      "src": "media/RU_C1-1.png",
+      "src": "media/russo/RU_C1-1.png",
       "desc": "1차 선택 직후 단기 파장 — 로그를 공개한 뒤",
       "lead": 0,
       "right": false,
@@ -1497,7 +1497,7 @@
     [
      {
       "id": "B-R2",
-      "src": "media/RU_C1-2.png",
+      "src": "media/russo/RU_C1-2.png",
       "desc": "1차 선택 직후 단기 파장 — 유족에게 사죄한 뒤",
       "lead": 0,
       "right": false,
@@ -1525,7 +1525,7 @@
      },
      {
       "id": "B-R2",
-      "src": "media/RU_C1-2.png",
+      "src": "media/russo/RU_C1-2.png",
       "desc": "1차 선택 직후 단기 파장 — 유족에게 사죄한 뒤",
       "lead": 0,
       "right": false,
@@ -1549,7 +1549,7 @@
     [
      {
       "id": "B-R3",
-      "src": "media/RU_C1-3.png",
+      "src": "media/russo/RU_C1-3.png",
       "desc": "1차 선택 직후 단기 파장 — 셔터를 내린 뒤",
       "lead": 0,
       "right": false,
@@ -1574,7 +1574,7 @@
    "mid": [
     {
      "id": "B-S3a",
-     "src": "media/RU_S3.png",
+     "src": "media/russo/RU_S3.png",
      "desc": "S#B3. 법원 앞 계단 & 어두운 피자 가게 - 크로스 씬 - 낮/밤.",
      "lead": 0,
      "right": false,
@@ -1602,7 +1602,7 @@
     },
     {
      "id": "B-S3a",
-     "src": "media/RU_S3.png",
+     "src": "media/russo/RU_S3.png",
      "desc": "S#B3. 법원 앞 계단 & 어두운 피자 가게 - 크로스 씬 - 낮/밤.",
      "lead": 0,
      "right": false,
@@ -1636,7 +1636,7 @@
     },
     {
      "id": "B-S3a",
-     "src": "media/RU_S3.png",
+     "src": "media/russo/RU_S3.png",
      "desc": "S#B3. 법원 앞 계단 & 어두운 피자 가게 - 크로스 씬 - 낮/밤.",
      "lead": 0,
      "right": false,
@@ -1664,7 +1664,7 @@
     },
     {
      "id": "B-S3b",
-     "src": "media/RU_S4.png",
+     "src": "media/russo/RU_S4.png",
      "desc": "S#B3 (이어서). 불 꺼진 가게 주방",
      "lead": 0,
      "right": false,
@@ -1693,7 +1693,7 @@
     },
     {
      "id": "B-S3b",
-     "src": "media/RU_S4.png",
+     "src": "media/russo/RU_S4.png",
      "desc": "S#B3 (이어서). 불 꺼진 가게 주방",
      "lead": 0,
      "right": false,
@@ -1739,7 +1739,7 @@
     },
     {
      "id": "B-S3b",
-     "src": "media/RU_S4.png",
+     "src": "media/russo/RU_S4.png",
      "desc": "S#B3 (이어서). 불 꺼진 가게 주방",
      "lead": 0,
      "right": false,
@@ -1767,7 +1767,7 @@
     },
     {
      "id": "B-S3b",
-     "src": "media/RU_S4.png",
+     "src": "media/russo/RU_S4.png",
      "desc": "S#B3 (이어서). 불 꺼진 가게 주방",
      "lead": 0,
      "right": false,
@@ -1822,7 +1822,7 @@
      "id": "B-1",
      "name": "진실된 죄인",
      "rule": "조합: B1-1/2 + B2-1",
-     "src": "media/RU_E1.png",
+     "src": "media/russo/RU_E1.png",
      "desc": "엔딩 B-1 · 진실의 파산자 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -1858,7 +1858,7 @@
      "id": "B-2",
      "name": "모범적인 죄인",
      "rule": "조합: B1-1/2/3 + B2-2",
-     "src": "media/RU_E2.png",
+     "src": "media/russo/RU_E2.png",
      "desc": "엔딩 B-2 · 모범적인 죄인 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -1894,7 +1894,7 @@
      "id": "True Ending",
      "name": "말 없는 증인",
      "rule": "조합: B1-1/2 + B2-3",
-     "src": "media/RU_E3.png",
+     "src": "media/russo/RU_E3.png",
      "desc": "엔딩 B-3 · 말 없는 증인 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -1930,7 +1930,7 @@
      "id": "B-4",
      "name": "고립된 고백",
      "rule": "조합: B1-3 + B2-1",
-     "src": "media/RU_E4.png",
+     "src": "media/russo/RU_E4.png",
      "desc": "엔딩 B-4 · 고립된 고백 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -1954,7 +1954,7 @@
      "id": "B-5",
      "name": "시스템의 유령",
      "rule": "조합: B1-3 + B2-3",
-     "src": "media/RU_E5.png",
+     "src": "media/russo/RU_E5.png",
      "desc": "엔딩 B-5 · 시스템의 유령 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -1993,7 +1993,7 @@
    "intro": [
     {
      "id": "C-S1a",
-     "src": "media/EM_S1.png",
+     "src": "media/emma/EM_S1.png",
      "desc": "S#C1. 청와대 집무실 - 새벽 3시",
      "lead": 0,
      "right": false,
@@ -2033,7 +2033,7 @@
     },
     {
      "id": "C-S1b",
-     "src": "media/EM_S2.png",
+     "src": "media/emma/EM_S2.png",
      "desc": "S#C1 (이어서). 청와대 집무실 - 새벽 3시, 대외비 감식 보고서",
      "lead": 0,
      "right": false,
@@ -2088,7 +2088,7 @@
     [
      {
       "id": "C-R1",
-      "src": "media/EM_C1-1.png",
+      "src": "media/emma/EM_C1-1.png",
       "desc": "1차 선택 직후 단기 파장 — 보고서를 봉인한 뒤",
       "lead": 0,
       "right": false,
@@ -2118,7 +2118,7 @@
     [
      {
       "id": "C-R2",
-      "src": "media/EM_C1-2.png",
+      "src": "media/emma/EM_C1-2.png",
       "desc": "1차 선택 직후 단기 파장 — 보고서를 공개한 뒤",
       "lead": 0,
       "right": false,
@@ -2136,7 +2136,7 @@
     [
      {
       "id": "C-R3",
-      "src": "media/EM_C1-3.png",
+      "src": "media/emma/EM_C1-3.png",
       "desc": "1차 선택 직후 단기 파장 — 가동을 중지한 뒤",
       "lead": 0,
       "right": false,
@@ -2155,7 +2155,7 @@
    "mid": [
     {
      "id": "C-S2",
-     "src": "media/EM_S3.png",
+     "src": "media/emma/EM_S3.png",
      "desc": "S#C2. 사고 현장 추모 공간 - 크로스 씬 - 밤.",
      "lead": 0,
      "right": false,
@@ -2246,7 +2246,7 @@
     },
     {
      "id": "C-S2",
-     "src": "media/EM_S4.png",
+     "src": "media/emma/EM_S4.png",
      "desc": "S#C2. 사고 현장 추모 공간 - 크로스 씬 - 밤.",
      "lead": 0,
      "right": false,
@@ -2331,7 +2331,7 @@
      "id": "C-1",
      "name": "고철 위의 면죄부",
      "rule": "조합: C1-1/2 + C2-1",
-     "src": "media/SY_E2.png",
+     "src": "media/seoyeon/SY_E2.png",
      "desc": "엔딩 C-1 · 통제된 디스토피아 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -2361,7 +2361,7 @@
      "id": "C-2",
      "name": "무결점의 성채",
      "rule": "조합: C1-1/2/3 + C2-2",
-     "src": "media/EM_E2.png",
+     "src": "media/emma/EM_E2.png",
      "desc": "엔딩 C-2 · 멈춰버린 도시 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -2385,7 +2385,7 @@
      "id": "C-3",
      "name": "폐허 위의 양심",
      "rule": "조합: C1-1/2 + C2-3",
-     "src": "media/EM_E3.png",
+     "src": "media/emma/EM_E3.png",
      "desc": "엔딩 C-3 · 책임의 실종 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -2415,7 +2415,7 @@
      "id": "C-4",
      "name": "부메랑이 된 소견서",
      "rule": "조합: C1-3 + C2-1",
-     "src": "media/EM_E4.png",
+     "src": "media/emma/EM_E4.png",
      "desc": "엔딩 C-4 · 흔들리는 키잡이 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -2439,7 +2439,7 @@
      "id": "True Ending",
      "name": "비용으로 정산된 비극",
      "rule": "조합: C1-3 + C2-3",
-     "src": "media/EM_E5.png",
+     "src": "media/emma/EM_E5.png",
      "desc": "엔딩 C-5 · 영수증만 남은 국가 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -2491,7 +2491,7 @@
    "길티 바이 디폴트는 AI 참사에 맞서 “AI 개체 자체에 법적 책임을 묻고 처벌해야 한다”고 \n주장하는 시민·법학자 연대 운동이다."
   ],
   "min": 2000,
-  "img": "media/loading1.png",
+  "img": "media/common/loading1.png",
   "title": "2035년"
  }
 }

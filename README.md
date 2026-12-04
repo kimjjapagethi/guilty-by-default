@@ -26,7 +26,7 @@ npm run dev
 | `public/side.html` | 옆 화면 (인물별 엔딩 비율·선택 비율) |
 | `server.js` | 저장·통계 (의존성 없음). 기록 `data/plays3-<mode>.jsonl` |
 | `tools/mk_script.py` | docx 시나리오 → script.json 생성기 (`python tools/mk_script.py`) |
-| `public/media/s0_delivered.png` | 첫 화면 배경 |
+| `public/media/common/s0_delivered.png` | 첫 화면 배경 |
 
 ## 이미지
 `public/scenes/<컷번호>.webp|png|jpg` 로 넣으면 자동 표시 (컷 번호 예: `S0-1`, `A-S3b`). 없으면 배경 색만 나옵니다.

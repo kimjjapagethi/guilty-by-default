@@ -67,11 +67,7 @@
       nid = 1e9,
       paused = false;
     window.setTimeout = function (fn, ms) {
-      if (paused || typeof fn !== "function")
-        return oST.apply(
-          window,
-          arguments,
-        ); /* timers created while paused (e.g. the settings screen itself) run normally */
+      if (typeof fn !== "function") return oST.apply(window, arguments);
       var a = Array.prototype.slice.call(arguments, 2),
         id = ++nid,
         r = { rem: +ms || 0, t0: performance.now(), h: 0 };
@@ -79,7 +75,8 @@
         delete T[id];
         fn.apply(null, a);
       };
-      r.h = oST(r.run, r.rem);
+      /* a timer created WHILE paused (a cut that was still loading when settings opened, a typing step...) is registered but not started: it begins only when the pause ends */
+      if (!paused) r.h = oST(r.run, r.rem);
       T[id] = r;
       return id;
     };
@@ -133,6 +130,7 @@
     window.Audio.prototype = OA.prototype;
     window.__gbdKillAll = function () {
       paused = false;
+      window.__gbdResumeQ = null;
       Object.keys(T).forEach(function (k) {
         var r = T[k];
         if (r && r.h) oCT(r.h);
@@ -159,6 +157,32 @@
       if (on === paused) return;
       paused = on;
       var now = performance.now();
+      /* Freeze everything that moves: CSS animations AND transitions (panel slides, wipes, slow zooms), Web Animations (spin-out) and the recorded narration.
+         The settings screen itself (.setp / .setdim / #gear) keeps animating. */
+      try {
+        if (on) {
+          window.__gbdFrozen = [];
+          document.getAnimations().forEach(function (a) {
+            var t = a.effect && a.effect.target;
+            if (t && t.closest && t.closest(".setp, .setdim, #gear, #homebtn")) return;
+            if (a.playState === "running") {
+              a.pause();
+              window.__gbdFrozen.push(a);
+            }
+          });
+        } else {
+          (window.__gbdFrozen || []).forEach(function (a) {
+            try {
+              a.play();
+            } catch (e) {}
+          });
+          window.__gbdFrozen = [];
+        }
+        if (SEG && SEG.a) {
+          if (on) SEG.a.pause();
+          else if (!SEG.a.ended) SEG.a.play().catch(function () {});
+        }
+      } catch (e) {}
       Object.keys(T).forEach(function (k) {
         var r = T[k];
         if (on) {
@@ -169,9 +193,14 @@
           }
         } else {
           r.t0 = now;
-          r.h = oST(r.run, r.rem);
+          if (!r.h) r.h = oST(r.run, r.rem);
         }
       });
+      if (!on) {
+        var q = window.__gbdResumeQ;
+        window.__gbdResumeQ = null;
+        if (q) q();
+      }
     };
   })();
   /* ---------- Language (ko / en): shares the website's localStorage key 'gbd-lang'. ?lang=en also works. English strings live in lang-en.js (draft translation) ---------- */
@@ -223,7 +252,8 @@
         if (n.nodeType === 3) {
           var v = n.nodeValue,
             t = v.trim();
-          if (t && EN[t])
+          if (t && EN[t] && EN[t] !== t)
+            /* identical translation (e.g. "...") is skipped: writing the same text back re-triggers the observer forever and froze the page */
             n.nodeValue = v.replace(t, function () {
               return EN[t];
             });
@@ -247,7 +277,7 @@
               return c.nodeName === "BR" ? "\n" : c.nodeValue;
             })
             .join("");
-          if (EN[key]) {
+          if (EN[key] && EN[key] !== key) {
             n.innerHTML = EN[key].replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>");
             return;
           }
@@ -694,12 +724,12 @@
       tip.className = "skh-tip";
       tip.textContent = en ? "Skip is now available" : "건너뛰기가 생겼어요";
       tip.style.cssText =
-        "position:absolute;left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);width:max-content;white-space:nowrap;text-align:center;box-sizing:border-box;padding:14px 22px;border-radius:var(--r-m);background:var(--ivory);color:var(--burgundy-dark);font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.01em;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none;z-index:2;";
+        "position:absolute;left:" + (skipBtn.offsetLeft + skipBtn.offsetWidth / 2) + "px;top:" + (skipBtn.offsetTop - 16) + "px;transform:translate(-50%,-100%);width:max-content;white-space:nowrap;text-align:center;box-sizing:border-box;padding:14px 22px;border-radius:var(--r-m);background:var(--ivory);color:var(--burgundy-dark);font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.01em;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none;z-index:2;";
       var caret = document.createElement("i");
       caret.style.cssText =
         "position:absolute;left:50%;bottom:-8px;width:16px;height:16px;border-radius:var(--r-xs);background:var(--ivory);transform:translateX(-50%) rotate(45deg);";
       tip.appendChild(caret);
-      skipBtn.appendChild(tip);
+      d.appendChild(tip); /* the bubble lives inside the dim layer itself (above its background), so the dim can never darken it */
       skipBtn.style.zIndex = "45";
       skipBtn.style.opacity = "1";
       skipBtn.style.pointerEvents = "none"; /* during the hint the Skip button cannot be pressed; a press anywhere (the dim) just closes the hint */
@@ -718,8 +748,8 @@
         skipBtn.style.zIndex = "";
         skipBtn.style.opacity = "";
         skipBtn.style.pointerEvents = "";
-        window.__gbdPause(false);
         root.removeAttribute("data-paused");
+        window.__gbdPause(false);
         setTimeout(function () {
           d.remove();
         }, 400);
@@ -857,7 +887,10 @@
     return Math.max(0, Math.min(1, x));
   }
   try {
-    var sv = JSON.parse(localStorage.getItem("gbd_vol") || "null");
+    try {
+      localStorage.removeItem("gbd_vol"); /* older versions kept the volume in localStorage: it must not survive a power restart */
+    } catch (e) {}
+    var sv = JSON.parse(sessionStorage.getItem("gbd_vol") || "null"); /* sessionStorage: kept while the same tab reloads, gone after the browser / PC restarts */
     if (sv) {
       if (typeof sv.v === "number") {
         VOL.b = VOL.s = _cl(sv.v);
@@ -871,7 +904,7 @@
   } catch (e) {}
   function saveVol() {
     try {
-      localStorage.setItem("gbd_vol", JSON.stringify(VOL));
+      sessionStorage.setItem("gbd_vol", JSON.stringify(VOL));
     } catch (e) {}
   }
   var AU = { bgm: null, ctx: null };
@@ -884,9 +917,9 @@
   var BGM_K = 0.3,
     SFX_K = 1.25; /* BGM plays at 30% of the settings volume; SFX at 1.25x (max 1) */
   function applyVol() {
-    if (AU.bgm) AU.bgm.volume = gain() * BGM_K;
+    if (AU.bgm) AU.bgm.volume = Math.min(1, gain() * BGM_K * (AU.bgm.__k || 1));
   }
-  var CLICK_SRC = "media/click.mp3";
+  var CLICK_SRC = "media/audio/click.mp3";
   document.addEventListener(
     "click",
     function (e) {
@@ -939,6 +972,7 @@
     a.loop = true;
     a.volume = 0;
     a.__src = src;
+    a.__k = /sy_theme/.test(src) ? 1.68 : 1; /* loudness match: sy_theme is -24.2 LUFS vs about -19.6 for the other BGM */
     a.onerror = function () {
       if (AU.bgm === a) AU.bgm = old;
     };
@@ -954,8 +988,8 @@
     BGM_T = setInterval(function () {
       k++;
       var f = Math.min(1, k / 24);
-      a.volume = gain() * BGM_K * f;
-      if (old) old.volume = gain() * BGM_K * (1 - f);
+      a.volume = Math.min(1, gain() * BGM_K * (a.__k || 1) * f);
+      if (old) old.volume = Math.min(1, gain() * BGM_K * (old.__k || 1) * (1 - f));
       if (f >= 1) {
         clearInterval(BGM_T);
         if (old) {
@@ -1004,11 +1038,13 @@
     if (tks) TK.style = tks;
   } catch (e) {}
 
+  var TKOP = false;
   function tick(force) {
     var g0 = sfxVol(),
       st = TK.style,
       pv = 1;
     if (!g0 || st === "off") return;
+    if (root.getAttribute("data-op") === "1" && !TKOP) return; /* no typewriter ticks during the opening (the narration is recorded), except lines marked tick:true (the news flash) */
     if (TK.voice) {
       st = TK.voice.st;
       pv = TK.voice.p;
@@ -1217,6 +1253,52 @@
   }
   /* Text-message alert: a banner drops in from the top with a "ding" sound. Adding fx:'sms' to a line shows that line as a banner instead of a subtitle */
   var SMS = null;
+  function vib() {
+    /* phone vibrating on a desk: three low buzzes */
+    var g0 = sfxVol();
+    if (!g0) return;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      AU.ctx = AU.ctx || new C();
+      var c = AU.ctx,
+        t = c.currentTime + 0.02;
+      if (c.state === "suspended") c.resume();
+      var lp = c.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 520;
+      lp.connect(c.destination);
+      for (var k = 0; k < 3; k++) {
+        var a = t + k * 0.62,
+          e = c.createGain(),
+          am = c.createGain(),
+          lfo = c.createOscillator();
+        e.gain.setValueAtTime(0.0001, a);
+        e.gain.linearRampToValueAtTime(0.5 * g0, a + 0.03);
+        e.gain.setValueAtTime(0.5 * g0, a + 0.4);
+        e.gain.linearRampToValueAtTime(0.0001, a + 0.46);
+        am.gain.value = 0.55;
+        lfo.type = "square";
+        lfo.frequency.value = 38;
+        var ld = c.createGain();
+        ld.gain.value = 0.45;
+        lfo.connect(ld);
+        ld.connect(am.gain);
+        [118, 124].forEach(function (f) {
+          var o = c.createOscillator();
+          o.type = "sawtooth";
+          o.frequency.value = f;
+          o.connect(am);
+          o.start(a);
+          o.stop(a + 0.5);
+        });
+        am.connect(e);
+        e.connect(lp);
+        lfo.start(a);
+        lfo.stop(a + 0.5);
+      }
+    } catch (er) {}
+  }
   function smsPing() {
     var g0 = sfxVol();
     if (!g0) return;
@@ -1250,6 +1332,48 @@
           e.gain.setValueAtTime(0.0001, a);
           e.gain.linearRampToValueAtTime(pk, a + 0.006);
           e.gain.exponentialRampToValueAtTime(0.0001, a + n[2]);
+          o.connect(e);
+          e.connect(lp);
+          o.start(a);
+          o.stop(a + n[2] + 0.05);
+        });
+      });
+    } catch (e) {}
+  }
+  function doorbell() {
+    /* doorbell 'ding-dong': a bright bell tone, then a lower one that rings longer */
+    var g0 = sfxVol();
+    if (!g0) return;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      AU.ctx = AU.ctx || new C();
+      var c = AU.ctx,
+        t = c.currentTime + 0.02;
+      if (c.state === "suspended") c.resume();
+      var lp = c.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 4200;
+      lp.connect(c.destination);
+      [
+        [659.25, 0, 1.1],
+        [523.25, 0.55, 1.9],
+      ].forEach(function (n) {
+        [
+          [1, 1],
+          [2.0, 0.34],
+          [2.76, 0.16],
+          [5.4, 0.05],
+        ].forEach(function (h) {
+          var o = c.createOscillator(),
+            e = c.createGain();
+          o.type = "sine";
+          o.frequency.value = n[0] * h[0];
+          var a = t + n[1],
+            pk = 0.24 * g0 * h[1];
+          e.gain.setValueAtTime(0.0001, a);
+          e.gain.linearRampToValueAtTime(pk, a + 0.008);
+          e.gain.exponentialRampToValueAtTime(0.0001, a + n[2] / (h[0] > 2 ? 2 : 1));
           o.connect(e);
           e.connect(lp);
           o.start(a);
@@ -1764,8 +1888,101 @@
       }
     } catch (e) {}
   }
-  function sfx(src) {
+  var BELLT = 0;
+  var SEG = null; /* recorded narration that runs across several cuts: a cut's "voice" starts it, a line's "vTo" (seconds into the file) says when that line ends */
+  var SEGBOOST = 1.6; /* narration is boosted above the audio element's 1.0 ceiling through a Web Audio gain */
+  function segVol(a, v) {
+    if (v <= 1) {
+      a.volume = v;
+      return;
+    }
+    a.volume = 1;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      AU.ctx = AU.ctx || new C();
+      var g = AU.ctx.createGain();
+      g.gain.value = v;
+      AU.ctx.createMediaElementSource(a).connect(g);
+      g.connect(AU.ctx.destination);
+      if (AU.ctx.state === "suspended") AU.ctx.resume();
+    } catch (e) {
+      a.volume = 1;
+    }
+  }
+  function segStop() {
+    if (SEG) {
+      try {
+        SEG.a.pause();
+      } catch (e) {}
+      SEG = null;
+    }
+  }
+  /* fast-forward (hold in the opening): the narration is silent meanwhile; on release it restarts from the point that matches the line now on screen */
+  var SEGSRC = null,
+    SEGK = 1,
+    SEGPREV = 0,
+    LSTART = 0,
+    LAT = 0,
+    LT0 = 0,
+    LFX = "",
+    SEGDUR = {};
+  window.__gbdFF = false;
+  window.__gbdFFBegin = function () {
+    segStop();
+    clearTimeout(BELLT);
+  };
+  window.__gbdFFEnd = function () {
+    if (root.getAttribute("data-op") !== "1" || !SEGSRC || sfxVol() === 0) return;
+    var at = LAT + (performance.now() - LT0) / 1000,
+      src = SEGSRC;
+    try {
+      segStop();
+      var a = new Audio(src);
+      segVol(a, sfxVol() * 1.15 * SEGK * SEGBOOST);
+      var go = function () {
+        if (SEG && SEG.a !== a) return;
+        if (a.duration && at >= a.duration - 0.05) return;
+        try {
+          a.currentTime = at;
+        } catch (e) {}
+        a.play().catch(function () {});
+      };
+      SEG = { a: a };
+      if (a.readyState >= 1) go();
+      else a.addEventListener("loadedmetadata", go, { once: true });
+      if (LFX === "bell") {
+        clearTimeout(BELLT);
+        BELLT = setTimeout(doorbell, Math.max(0, ((SEGDUR[src] || 0) - at) * 1000) + 500);
+      }
+    } catch (e) {}
+  };
+  var OP_VOICE_ALL = true; /* true: the new OP narration (media/voice/en) is used in Korean mode too; false: Korean mode goes back to the old op_1~3.mp3 */
+  function VX(x, k) {
+    /* English mode: a script field "<k>En" (e.g. voiceEn, vToEn, vkEn) overrides the Korean narration setting */
+    return (LANG === "en" || OP_VOICE_ALL) && x[k + "En"] !== undefined ? x[k + "En"] : x[k];
+  }
+  function segStart(src, k) {
+    segStop();
+    SEGSRC = src || null;
+    SEGK = +k > 0 ? +k : 1;
+    if (window.__gbdFF) return;
+    if (root.hasAttribute("data-paused")) {
+      /* settings are open: do not start the narration behind them, start it when the pause ends */
+      window.__gbdResumeQ = function () {
+        segStart(src, k);
+      };
+      return;
+    }
     if (!src || sfxVol() === 0) return;
+    try {
+      var a = new Audio(src);
+      segVol(a, sfxVol() * 1.15 * (+k > 0 ? +k : 1) * SEGBOOST); /* k = per-segment gain (vk in script.json): e.g. 0.55 turns the AI voice down */
+      a.play().catch(function () {});
+      SEG = { a: a };
+    } catch (e) {}
+  }
+  function sfx(src) {
+    if (!src || sfxVol() === 0 || root.hasAttribute("data-paused")) return;
     try {
       var a = new Audio(src);
       a.volume = sfxVol();
@@ -1914,6 +2131,7 @@
   function openSettings() {
     if (setOpen) return;
     setOpen = true;
+    root.setAttribute("data-setopen", "1"); /* the gear / home icons hide while the settings screen is up */
     var inGame = root.getAttribute("data-scene") !== "title";
     if (inGame) {
       window.__gbdPause(true);
@@ -1927,7 +2145,8 @@
         '<div class="sr vrow" data-k="b"><span class="sl">배경음악</span><div class="sc"><button class="smute" type="button" aria-label="배경음악 켜기/끄기"></button><div class="vol" role="slider" aria-label="배경음악 음량"><div class="vt"><i class="vf"></i><b class="vh"></b></div></div><output></output></div></div>' +
         '<div class="sr vrow" data-k="s"><span class="sl">효과음</span><div class="sc"><button class="smute" type="button" aria-label="효과음 켜기/끄기"></button><div class="vol" role="slider" aria-label="효과음 음량"><div class="vt"><i class="vf"></i><b class="vh"></b></div></div><output></output></div></div>' +
         '<div class="sr"><span class="sl">언어</span><div class="sc"><div class="dd" id="sdd"><button class="ddb" type="button" aria-haspopup="listbox"><span class="ddv"></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ddl" role="listbox"><button type="button" role="option" data-lg="ko">한국어</button><button type="button" role="option" data-lg="en">English</button></div></div></div></div>' +
-        '<div class="sfoot"><span class="snote">F로 전체 화면</span>' +
+        '<div class="sfoot">' +
+        '<span class="snote">' + (KIOSK ? "" : "F로 전체 화면") + "</span>" + /* exhibition: no hint text, but the empty slot stays so the buttons keep their place */
         (inGame ? '<button class="shome" id="shome" type="button">처음 화면으로</button>' : "") +
         '<button class="sx" id="sclose" type="button">' +
         (inGame ? "계속하기" : "닫기") +
@@ -2019,8 +2238,9 @@
   function closeSettings() {
     if (!setOpen) return;
     setOpen = false;
-    window.__gbdPause(false);
+    root.removeAttribute("data-setopen");
     root.removeAttribute("data-paused");
+    window.__gbdPause(false);
     if (panel) panel.remove();
     panel = null;
     if (setDim) setDim.remove();
@@ -2038,6 +2258,27 @@
       setOpen ? closeSettings() : openSettings();
     };
     if (uiEl) uiEl.appendChild(g);
+    if (!KIOSK) {
+      /* web version: a home icon next to the gear that goes back to the website (the exhibition kiosk has no such button) */
+      var hb = el(
+        "button",
+        "",
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>',
+      );
+      hb.id = "homebtn";
+      hb.type = "button";
+      hb.setAttribute("aria-label", "웹사이트로 돌아가기");
+      hb.title = "웹사이트로 돌아가기";
+      hb.onclick = function () {
+        var u = new URL("../", location.href).href;
+        try {
+          (window.top || window).location.href = u;
+        } catch (e) {
+          location.href = u;
+        }
+      };
+      if (uiEl) uiEl.appendChild(hb);
+    }
     prevBtn = el(
       "div",
       "",
@@ -2178,7 +2419,7 @@
           h = !!(
             t &&
             t.closest &&
-            t.closest('button, .tap, .opt, .cs-card, #gear, input, a, [role="button"]')
+            t.closest('button, .tap, .opt, .cs-card, #gear, #homebtn, input, a, [role="button"]')
           );
         if (h !== hov) {
           hov = h;
@@ -2217,7 +2458,7 @@
     VOL.b = VOL.s = 0.7;
     VOL.mb = VOL.ms = false;
     try {
-      localStorage.removeItem("gbd_vol");
+      sessionStorage.removeItem("gbd_vol");
     } catch (e) {}
     applyVol();
     if (HOST) {
@@ -2262,7 +2503,7 @@
     if (bo)
       bo.remove(); /* the dark "sink" overlay of the last branch; the other body-level layers (ghost, fx, hud, cursor) are permanent and must stay */
     [].slice.call(uiEl.children).forEach(function (n) {
-      if (["gear", "logbtn", "prevbtn", "skipbtn"].indexOf(n.id) < 0) n.remove();
+      if (["gear", "homebtn", "logbtn", "prevbtn", "skipbtn"].indexOf(n.id) < 0) n.remove();
     });
     uiEl.className = "";
     /* keep the settings, log, previous and skip buttons; remove everything else (speech bubbles, popups, ...) */ backEl.removeAttribute(
@@ -2286,7 +2527,7 @@
     document.querySelectorAll(".skh, .idle, .pmod, .sms").forEach(function (x) {
       x.remove();
     });
-    ["data-itemlock", "data-paused", "data-nolog", "data-op"].forEach(function (k) {
+    ["data-itemlock", "data-paused", "data-setopen", "data-nolog", "data-op"].forEach(function (k) {
       root.removeAttribute(k);
     }); /* clean up so the previous scene's skip button, profile, alerts, etc. do not stay and overlap when returning to the start */
     if (AU.bgm) {
@@ -2333,6 +2574,7 @@
   function idlePrompt() {
     /* Exhibition: after a stretch with no input the screen darkens with a 5-second countdown; if there is still no response, return to the start screen */
     if (root.getAttribute("data-scene") === "title") return poke();
+    if (root.getAttribute("data-op") === "1") return poke(); /* never during the opening (it plays by itself): the 90 s count starts when the opening ends */
     idleClose();
     var n = 5;
     idleBox = el("div", "idle");
@@ -2566,7 +2808,7 @@
     var c = src ? (wp(src) !== src ? [wp(src), src] : [src]) : [],
       m = /^([A-Z])-S(\d+)$/.exec(id || "");
     if (m && IMG_PREFIX[m[1]]) {
-      var base = "media/" + IMG_PREFIX[m[1]] + "_S" + m[2];
+      var base = "media/seoyeon/" + IMG_PREFIX[m[1]] + "_S" + m[2];
       c.push(base + ".webp", base + ".png");
     }
     ["webp", "png", "jpg"].forEach(function (e) {
@@ -2824,7 +3066,11 @@
         return r;
       },
     }; /* br: grows diagonally from the bottom-right corner */
+    function ch0(d) {
+      return parseFloat(d.style.height) || 900;
+    }
     function put(d, r) {
+      d._w = r[2]; /* final width (offsetWidth still shows the in-between value while the panel is resizing) */
       d.style.left = r[0] + "px";
       d.style.top = r[1] + "px";
       d.style.width = r[2] + "px";
@@ -2859,11 +3105,9 @@
         .forEach(function (ch) {
           hs = (hs * 7 + ch.charCodeAt(0)) >>> 0;
         });
-      var pan = p.pan || [((hs % 3) - 1) * 2.2, (((hs >> 2) % 3) - 1) * 1.4],
+      var pan = [0, 0] /* opening: no slow zoom / pan inside the pictures (directed by hand instead) */,
         zi = !!p.zin,
-        z1 =
-          z *
-          1.12; /* slow zoom / pan within the image: zin=true zooms in, otherwise zooms out. pan=[x%,y%] sets the direction */
+        z1 = z; /* slow zoom / pan within the image: zin=true zooms in, otherwise zooms out. pan=[x%,y%] sets the direction */
       var T0 = zi
           ? "scale(" + z + ") translate(0%,0%)"
           : "scale(" + z1 + ") translate(" + -pan[0] + "%," + -pan[1] + "%)",
@@ -2871,9 +3115,13 @@
           ? "scale(" + z1 + ") translate(" + pan[0] + "%," + pan[1] + "%)"
           : "scale(" + z + ") translate(0%,0%)";
       bd.style.cssText =
-        'background-image:url("' +
-        src +
-        '");background-position:' +
+        'background-image:' +
+        (p.src
+          ? /^media\/[^?]*\.png$/.test(p.src)
+            ? 'url("' + wp(p.src) + '"),url("' + p.src + '")'
+            : 'url("' + p.src + '")'
+          : 'url("' + src + '")') +
+        ";background-position:" +
         fx * 100 +
         "% " +
         fy * 100 +
@@ -2887,6 +3135,7 @@
         bd.style.clipPath = WIPE[f] || WIPE.f;
         if (f === "f") bd.style.opacity = 0;
       }
+      if (p.bgs) bd.style.backgroundSize = p.bgs; /* bgs: fixed background-size, so a crop animation does not re-scale the picture (cover would) */
       d.appendChild(bd);
       d.classList.remove("empty");
       d._shown = true;
@@ -2905,6 +3154,7 @@
             bd.style.transform = T1;
           });
         });
+      bd._T1 = T1;
     }
     return function (i) {
       var made = null,
@@ -2926,7 +3176,8 @@
           /* new panel: unfolds from the edge */
           var r0 = p.rects[k],
             f = p.from || "f";
-          d = el("div", "pnc");
+          d = el("div", "pnc" + (p.bare ? " bare" : ""));
+          d._nodim = !!p.nodim;
           put(d, r0);
           var SL = {
             l: [-(r0[0] + r0[2]), 0],
@@ -2936,11 +3187,25 @@
             b: [0, 900 - r0[1]],
             f: [0, 0],
           }[f] || [0, 0]; /* slide in: slides in from the screen edge at its final size */
-          d.style.transform = "translate(" + SL[0] + "px," + SL[1] + "px)";
-          if (f === "f") d.style.opacity = 0;
+          if (p.lock && (f === "l" || f === "r")) {
+            d.style.left = r0[0] + SL[0] + "px"; /* slides by left (not transform), exactly like the cropping neighbour, so the gap between them stays constant */
+            d._lockL = r0[0];
+          } else d.style.transform = "translate(" + SL[0] + "px," + SL[1] + "px)";
+          if (f === "f" && !p.drop) d.style.opacity = 0;
           layer.appendChild(d);
           PG.map[p.id] = d;
           img(d, p, false);
+          if (p.drop && d.animate) {
+            /* drop-in: tilts clockwise into place from above and lies on top of the picture underneath (fully opaque the whole time) */
+            d.style.zIndex = 6;
+            d.animate(
+              [
+                { transform: "translate(-90px,-1000px) rotate(-14deg)" },
+                { transform: "translate(0,0) rotate(0deg)" },
+              ],
+              { duration: 1000, easing: "cubic-bezier(.2,.7,.2,1)" },
+            );
+          }
           made = d;
           changed = true;
           if (f === "f" && PG.leaving) {
@@ -2952,7 +3217,8 @@
           void d.offsetWidth;
           requestAnimationFrame(function () {
             requestAnimationFrame(function () {
-              d.style.transform = "translate(0,0)";
+              if (d._lockL != null) d.style.left = d._lockL + "px";
+              else d.style.transform = "translate(0,0)";
               d.style.opacity = 1;
             });
           });
@@ -2961,7 +3227,83 @@
         }
         if (!d) return;
         if (k >= 0 && d._k !== k + ":" + o.src + o.id) {
-          put(d, p.rects[k]);
+          if (p.spin && p.rects[k][2] === 0 && d.animate) {
+            /* spin-out: the panel turns round and round while shrinking, then disappears (the next scene is already underneath) */
+            var rr = p.rects[k];
+            d.style.zIndex = 6;
+            d._an = d.animate(
+              [
+                { transform: "rotate(0deg) scale(1)" },
+                { transform: "rotate(-1080deg) scale(.03)" },
+              ],
+              { duration: 900, easing: "cubic-bezier(.35,.1,.8,.7)", fill: "forwards" },
+            );
+            d._an.onfinish = function () {
+              put(d, rr);
+              d.style.visibility = "hidden";
+            };
+            window.__gbdSpins = window.__gbdSpins || [];
+            window.__gbdSpins.push(d._an);
+            d._k = k + ":" + o.src + o.id;
+            changed = true;
+            return;
+          }
+          var nr = p.rects[k];
+          if (p.fall && (nr[2] === 0 || nr[3] === 0) && d.animate) {
+            /* fall-out: the picture tilts a little counter-clockwise and drops off the bottom of the screen fast, fully opaque the whole way */
+            d.style.zIndex = 6;
+            d._an = d.animate(
+              [
+                { transform: "translate(0,0) rotate(0deg)" },
+                { transform: "translate(-110px," + (ch0(d) + 260) + "px) rotate(-16deg)" },
+              ],
+              { duration: 950, easing: "cubic-bezier(.55,0,.85,.45)", fill: "forwards" },
+            );
+            d._an.onfinish = function () {
+              d.style.visibility = "hidden";
+            };
+            window.__gbdSpins = window.__gbdSpins || [];
+            window.__gbdSpins.push(d._an);
+          } else if (p.toWall && (nr[2] === 0 || nr[3] === 0)) {
+            /* to-wall: once the picture on top has landed, this picture fades out and the flat burgundy behind it shows */
+            setTimeout(function () {
+              d.style.background = "var(--burgundy-dark)";
+              var bdd = d.querySelector(".bd");
+              if (bdd) bdd.style.opacity = 0;
+            }, 1000);
+          } else if (p.hide && (nr[2] === 0 || nr[3] === 0)) {
+            /* hide: the panel stays where it is (covered by the next picture) and is switched off a moment later so it cannot show up when that picture moves away */
+            setTimeout(function () {
+              d.style.visibility = "hidden";
+            }, 1800);
+          } else if (p.push && (nr[2] === 0 || nr[3] === 0)) {
+            /* push-out: the panel keeps its size and slides off the screen (l = to the left, u = upwards) in step with the picture that comes in */
+            var cl = parseFloat(d.style.left) || 0,
+              ct = parseFloat(d.style.top) || 0,
+              cw = parseFloat(d.style.width) || 0,
+              ch = parseFloat(d.style.height) || 0;
+            var pt =
+              p.push === "u"
+                ? "translate(0," + -(ct + ch) + "px)"
+                : p.push === "r"
+                  ? "translate(1600px,0)"
+                  : "translate(" + -(cl + cw) + "px,0)";
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                d.style.transform = pt; /* same two-frame delay as the picture that slides in, so both start together */
+              });
+            });
+            setTimeout(function () {
+              d.style.visibility = "hidden";
+            }, 1400);
+          } else {
+            d._w = nr[2];
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                put(d, nr); /* same two-frame delay as the pictures that slide in, so a resize and a slide start on the same frame */
+              });
+            });
+          }
           changed = true;
           d._k = k + ":" + o.src + o.id;
         }
@@ -2977,7 +3319,7 @@
         if (sp.p.on && sp.p.on.indexOf(i) >= 0 && PG.map[sp.p.id]) act = PG.map[sp.p.id];
       });
       Object.keys(PG.map).forEach(function (id) {
-        PG.map[id].classList.toggle("dim", PG.map[id] !== act && !PG.map[id].classList.contains("empty"));
+        PG.map[id].classList.remove("dim"); /* opening: no dimming of the panels that are not speaking */
       });
       return changed;
     };
@@ -3110,6 +3452,14 @@
     var CAPBY = {};
     if (o.pageCap && root.getAttribute("data-op") === "1")
       cv.querySelectorAll(".pcs").forEach(function (p) {
+        if (p.classList.contains("figbox")) {
+          p.style.transition = "opacity .3s";
+          p.style.opacity = 0;
+          setTimeout(function () {
+            p.remove();
+          }, 350);
+          return;
+        }
         p.className = "pcs-old";
         setTimeout(function () {
           p.remove();
@@ -3294,9 +3644,10 @@
           got[q[0]] += q[1];
           els[q[0]].textContent = got[q[0]];
           if (q[1] !== " " && q[1] !== "\n") tick();
+          var nq = seq[n];
           t = setTimeout(
             step,
-            /[.!?…]/.test(q[1]) ? ms * 6 : /[,，]/.test(q[1]) ? ms * 3 : q[1] === " " ? 0 : ms,
+            /[.!?…]/.test(q[1]) ? (nq && nq[1] === q[1] ? ms : ms * 6) /* a run of dots ("...") types straight through */ : /[,，]/.test(q[1]) ? ms * 3 : q[1] === " " ? 0 : ms,
           );
         }
         onNext = function () {
@@ -3710,20 +4061,37 @@
       }
       if (comic && !pre && PG.act && PG.act.parentNode) {
         /* first build a rectangular block that holds all the remaining lines of this cut: its width and height are fixed from the start and the characters appear inside it */
-        var blk = el("div", "pcs");
+        var blk = el("div", "pcs"),
+          FB = lines[i].box; /* box:[x,y,w] = a subtitle box placed in stage pixels (from the Figma storyboard); plain:true = no box, text only */
         blk.style.width = "max-content";
-        blk.style.maxWidth = Math.min(PG.act.offsetWidth - 40, 640) + "px";
-        PG.act.appendChild(blk);
+        blk.style.maxWidth = Math.min((PG.act._w != null ? PG.act._w : PG.act.offsetWidth) - 40, 640) + "px";
+        if (FB) {
+          blk.classList.add("figbox");
+          if (lines[i].plain) blk.classList.add("plain");
+          if (lines[i].bt) blk.classList.add("bt-" + lines[i].bt); /* box kind from the storyboard: d = ivory (dialogue), n = pale blue (narration / AI), news = ivory + accent text */
+          if (lines[i].fw === "heavy") blk.classList.add("heavy");
+          blk.style.left = FB[0] + "px";
+          blk.style.top = FB[1] + "px";
+          blk.style.maxWidth = "none";
+          cv.appendChild(blk);
+        } else PG.act.appendChild(blk);
         var mk = [];
-        for (var j = i; j < lines.length; j++) {
+        for (var j = i; j < (FB ? i + 1 : lines.length); j++) {
+          /* a line with its own box (FB) gets a block of its own, so every box of the storyboard keeps its own position */
           var pc = mkCap(lines[j], j);
           pc.classList.add("incap", "pre");
           pc.querySelector(".tx").textContent = String(lines[j].text || "");
           blk.appendChild(pc);
           mk.push([j, pc]);
         }
-        blk.style.width = Math.ceil(blk.getBoundingClientRect().width) + "px";
-        blk.style.maxWidth = ""; /* fit the width to the longest line */
+        if (FB && FB[2] && LANG === "en") {
+          /* English: the Korean box widths do not fit English text, so the box hugs its text (wraps only at the stage edge) */
+          blk.classList.add("hug");
+          blk.style.width = "max-content";
+          blk.style.maxWidth = Math.max(300, 1600 - FB[0] - 40) + "px";
+        } else if (FB && FB[2]) blk.style.width = FB[2] + "px";
+        else blk.style.width = Math.ceil(blk.getBoundingClientRect().width / (cv.getBoundingClientRect().width / 1600 || 1)) + "px";
+        if (!blk.classList.contains("hug")) blk.style.maxWidth = ""; /* fit the width to the longest line */
         mk.forEach(function (q) {
           q[1].style.height = q[1].offsetHeight + "px";
           q[1].querySelector(".tx").textContent = "";
@@ -3734,6 +4102,7 @@
       if (pre) {
         cap = pre;
         cap.classList.remove("pre");
+        if (comic) cap.classList.add("in"); /* opening: the box and its text come in together as one piece */
         body = cap.querySelector(".body");
         nm = cap.querySelector(".nm");
         tx = cap.querySelector(".tx");
@@ -3753,7 +4122,7 @@
         body = el("div", "body");
       }
       var src =
-          comic || mono || (ln.fx === "chat" && /아버지|father|dad/i.test(String(ln.who || ""))) /* the father's chat bubbles carry his own photo: no speaker profile at the bottom */
+          comic || mono || ln.fx === "chat" /* chat bubbles (the father's and Seoyeon's replies) never get the bottom-left speaker profile */
             ? ""
             : speakerImg(ln),
         cav =
@@ -3802,14 +4171,42 @@
           PG.act.appendChild(cap);
         } else cv.appendChild(cap);
       } /* pageCap: the subtitle goes inside the panel of the one speaking */
+      if (i === 0 && VX(o, "voice")) segStart(VX(o, "voice"), VX(o, "vk"));
+      if (ln.vOff) SEGSRC = null; /* this line has no recorded audio */
+      if ((i === 0 && VX(o, "voice")) || VX(ln, "voice")) SEGPREV = 0; /* a new audio file starts here */
+      LSTART = SEGPREV;
+      if (+VX(ln, "vTo") > 0) SEGPREV = +VX(ln, "vTo");
+      LFX = ln.fx || "";
+      LAT = LSTART;
+      LT0 = performance.now();
+      TKOP = !!ln.tick;
+      if (ln.fx === "rise") cap.classList.add("rise"); /* the text slowly rises into place */
+      clearTimeout(BELLT);
+      var bellMs = 0;
+      if (ln.fx === "bell") {
+        /* the doorbell rings after the narration of this line has finished, still within this cut */
+        bellMs =
+          SEG && SEG.a.duration > 0
+            ? Math.max(0, (SEG.a.duration - SEG.a.currentTime) * 1000) + 500
+            : SEGSRC && SEGDUR[SEGSRC] > 0
+              ? Math.max(0, (SEGDUR[SEGSRC] - LSTART) * 1000) + 500
+              : 0; /* while fast-forwarding there is no audio object: use the file length measured at the start of the opening */
+        BELLT = setTimeout(doorbell, bellMs);
+      }
+      if (VX(ln, "voice")) segStart(VX(ln, "voice"), VX(ln, "vk"));
       if (ln.fx === "thud") {
-        thud();
-        shake();
+        var doThud = function () {
+          thud();
+          if (!ln.noshake) shake();
+        };
+        if (+VX(ln, "fxDelay") > 0) setTimeout(doThud, +VX(ln, "fxDelay")); /* fxDelay: the impact lands this many ms after the line appears */
+        else doThud();
       }
       if (ln.fx === "ring") {
         phone();
         if (o.phone) phoneModal();
       } else if (!o.phone) phoneStop(); /* the next line after the ring: the ringing is cut off */
+      if (ln.fx === "vib") vib();
       if (ln.fx === "ping") smsPing(); /* notification sound only (no banner) */
       var chatN = chatShow(lines, i); /* chat bubbles of this cut so far (stay on screen across the lines that follow) */
       if (ln.fx === "chat") {
@@ -3842,12 +4239,19 @@
                   function () {
                     r("done");
                   },
-                  ln.fx === "chat" ? 1500 + Math.min(2, Math.max(0, (chatN || 1) - 1)) * 1300 : 900,
+                  ln.fx === "chat" ? (ln.chatMs != null ? +ln.chatMs : 1500 + Math.min(2, Math.max(0, (chatN || 1) - 1)) * 1300) /* chatMs: wait after this chat line before the next line */ : 900,
                 );
               }),
               ep,
             )
-          : await G(typeText(tx, full, comic ? (mono ? 38 : 26) : mono ? 52 : 38), ep);
+          : comic && !ln.tick
+            ? "done" /* opening: no typewriter (only lines marked tick:true, the news flash, are typed) */
+            : (ln.tick &&
+                ((tx.style.visibility = "hidden") /* the full text must not show while the box is still fading in */,
+                await G(new Promise(function (r) { setTimeout(r, 500); }), ep),
+                (tx.style.visibility = "")),
+              await G(typeText(tx, full, +ln.tms > 0 ? +ln.tms : comic ? (mono ? 38 : 26) : mono ? 52 : 38), ep)); /* tms: ms per character for this line */
+      TKOP = false;
       TK.voice = null;
       if (my !== run) return;
       if (tr === "back") {
@@ -3877,6 +4281,16 @@
           autoMs,
           800 + full.length * 45,
         ); /* Opening (test): after finishing typing, it waits a reading time proportional to the character count, then advances automatically. Pressing advances immediately */
+      if (ln.fx === "rise") autoMs = Math.max(autoMs, 4200);
+      if (ln.hold != null) autoMs = Math.max(0, +ln.hold) || 1; /* hold: ms the finished line stays before the next one (overrides the reading-time rule) */
+      if (ln.fx === "chat") autoMs = Math.max(autoMs, 700); /* chat: once the bubbles (two per line) have been sent, the next log comes up by itself */
+      if (SEG && +VX(ln, "vTo") > 0 && autoMs > 0)
+        autoMs = Math.max(300, Math.round((+VX(ln, "vTo") - (SEG.a.currentTime > 0 ? SEG.a.currentTime : LSTART - 0.35)) * 1000)); /* advance when the narration reaches this line's end time */
+      else if (!SEG && SEGSRC && +VX(ln, "vTo") > 0 && autoMs > 0)
+        autoMs = Math.max(300, Math.round((+VX(ln, "vTo") - LSTART) * 1000)); /* no audio object (fast-forward / muted): keep the same pacing */
+      if (ln.fx === "bell") autoMs = bellMs + 2300; /* wait for the doorbell to ring out before the next cut */
+      LAT = SEG && SEG.a.currentTime > 0 ? SEG.a.currentTime : LSTART;
+      LT0 = performance.now();
       if ((await G(o.phone && ln.fx === "ring" ? phoneHold(hit) : hold(autoMs, true), ep)) === "back") {
         if (i > 0) {
           i -= 2;
@@ -4037,7 +4451,7 @@
     scene("title");
     prog("title");
     setBgm(
-      (SC && SC.audio && SC.audio.title) || "media/title_bgm.mp3",
+      (SC && SC.audio && SC.audio.title) || "media/audio/title_bgm.mp3",
     ); /* BGM for the waiting (first) screen: if the file is missing it silently moves on */
     var im = new Image();
     im.className = "bgimg";
@@ -4047,11 +4461,11 @@
     im.onerror = function () {
       backEl.className = "ph";
     };
-    im.src = "media/s0_delivered.webp";
+    im.src = "media/common/s0_delivered.webp";
     var _imerr = im.onerror;
     im.onerror = function () {
       im.onerror = _imerr;
-      im.src = "media/s0_delivered.png";
+      im.src = "media/common/s0_delivered.png";
     };
     fxSet("dn");
     var box = el(
@@ -4065,7 +4479,8 @@
     cv.appendChild(box);
     return new Promise(function (res) {
       var p = el("button", "tbtn", "플레이"),
-        s = el("button", "tbtn", "설정");
+        s = el("button", "tbtn tgear", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>');
+      s.setAttribute("aria-label", LANG === "en" ? "Settings" : "설정"); /* same gear icon as the in-game settings button */
       var started = false;
       function go() {
         if (started) return;
@@ -4076,11 +4491,11 @@
         var hs = el(
             "div",
             "hsnote",
-            '<div class="hsin"><svg class="hsic" viewBox="-70 60 1796 1530" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M348 1543C319 1536 310 1527 283 1470C219 1339 166 1203 125 1066C112 1024 110 1014 115 998C118 986 120 983 135 964C140 957 140 953 140 915C139 875 140 878 129 866C114 851 111 840 112 806C123 420 441 112 830 113C1217 113 1531 420 1544 808C1545 840 1541 851 1527 866C1516 878 1517 875 1516 915C1516 953 1516 957 1521 964C1536 983 1538 986 1541 998C1546 1014 1545 1023 1532 1063C1503 1162 1463 1270 1421 1366C1395 1426 1360 1501 1351 1513C1315 1568 1230 1543 1230 1477C1230 1460 1230 1458 1251 1415C1312 1290 1365 1155 1401 1034C1419 975 1423 967 1451 953C1466 946 1466 945 1466 906C1465 876 1466 878 1455 866C1441 852 1439 843 1438 812C1423 362 953 82 552 285C353 385 226 585 218 812C217 843 215 851 201 866C190 878 191 877 190 905C190 945 190 945 207 954C233 968 238 976 253 1027C294 1162 343 1288 406 1416C424 1455 427 1462 427 1477C427 1519 388 1551 348 1543ZM497 1466C466 1459 454 1442 403 1324C344 1190 275 996 275 965C275 928 305 903 369 887C409 877 430 880 449 898C460 908 461 910 490 986C523 1072 551 1144 582 1220C642 1370 638 1360 638 1375C638 1405 622 1424 576 1447C540 1465 515 1471 497 1466ZM1128 1465C1082 1453 1036 1425 1025 1403C1012 1378 1013 1372 1045 1294C1092 1177 1121 1103 1164 990C1194 913 1194 911 1203 902C1222 881 1246 876 1287 887C1358 905 1388 934 1379 978C1361 1067 1227 1405 1194 1445C1177 1465 1154 1472 1128 1465Z"/><g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"><path class="w w1" d="M137 1128A290 290 0 0 0 137 1372"/><path class="w w2" d="M47 1085A390 390 0 0 0 47 1415"/><path class="w w1 r" d="M1519 1128A290 290 0 0 1 1519 1372"/><path class="w w2 r" d="M1609 1085A390 390 0 0 1 1609 1415"/></g></svg><p>헤드셋 착용을 권장드립니다.</p></div>',
+            '<div class="hsin"><svg class="hsic" viewBox="-70 60 1796 1530" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M348 1543C319 1536 310 1527 283 1470C219 1339 166 1203 125 1066C112 1024 110 1014 115 998C118 986 120 983 135 964C140 957 140 953 140 915C139 875 140 878 129 866C114 851 111 840 112 806C123 420 441 112 830 113C1217 113 1531 420 1544 808C1545 840 1541 851 1527 866C1516 878 1517 875 1516 915C1516 953 1516 957 1521 964C1536 983 1538 986 1541 998C1546 1014 1545 1023 1532 1063C1503 1162 1463 1270 1421 1366C1395 1426 1360 1501 1351 1513C1315 1568 1230 1543 1230 1477C1230 1460 1230 1458 1251 1415C1312 1290 1365 1155 1401 1034C1419 975 1423 967 1451 953C1466 946 1466 945 1466 906C1465 876 1466 878 1455 866C1441 852 1439 843 1438 812C1423 362 953 82 552 285C353 385 226 585 218 812C217 843 215 851 201 866C190 878 191 877 190 905C190 945 190 945 207 954C233 968 238 976 253 1027C294 1162 343 1288 406 1416C424 1455 427 1462 427 1477C427 1519 388 1551 348 1543ZM497 1466C466 1459 454 1442 403 1324C344 1190 275 996 275 965C275 928 305 903 369 887C409 877 430 880 449 898C460 908 461 910 490 986C523 1072 551 1144 582 1220C642 1370 638 1360 638 1375C638 1405 622 1424 576 1447C540 1465 515 1471 497 1466ZM1128 1465C1082 1453 1036 1425 1025 1403C1012 1378 1013 1372 1045 1294C1092 1177 1121 1103 1164 990C1194 913 1194 911 1203 902C1222 881 1246 876 1287 887C1358 905 1388 934 1379 978C1361 1067 1227 1405 1194 1445C1177 1465 1154 1472 1128 1465Z"/><g fill="none" stroke="currentColor" stroke-width="14" stroke-linecap="round"><path class="w w1" d="M137 1128A290 290 0 0 0 137 1372"/><path class="w w2" d="M47 1085A390 390 0 0 0 47 1415"/><path class="w w1 r" d="M1519 1128A290 290 0 0 1 1519 1372"/><path class="w w2 r" d="M1609 1085A390 390 0 0 1 1609 1415"/></g></svg><p>더 몰입감 있는 플레이를 위해<br>헤드셋 착용을 권장합니다.</p></div>',
           ),
           t0 = Date.now(),
           fin = false;
-        if (LANG === "en") hs.firstChild.textContent = "We recommend wearing headphones.";
+        if (LANG === "en") hs.querySelector("p").innerHTML = "For a more immersive experience,<br>we recommend wearing headphones.";
         function done() {
           if (fin) return;
           fin = true;
@@ -4102,30 +4517,52 @@
       }
       p.onclick = go;
       s.onclick = openSettings;
-      row.appendChild(p);
-      row.appendChild(s);
-      if (!KIOSK) {
-        var w = el("button", "tbtn web", "웹사이트로");
-        w.onclick = function () {
-          location.href = "../";
-        };
-        row.appendChild(w);
-      } /* for web visitors only (not in the exhibition ?zone=1) */
+      row.appendChild(p); /* settings: the same gear button as in the game, at the top right (#gear), no separate button here */
+      /* web version: the 'back to website' button is now the home icon (#homebtn) next to the gear */
     });
   }
   async function openingSeq(my) {
     var ep = EPOCH;
     prog("p0");
     (SC.opening || [])
-      .map(function (x) {
-        return x && x.src;
-      })
+      .reduce(function (a, x) {
+        if (x) {
+          a.push(x.src);
+          (x.panels || []).forEach(function (p) {
+            if (p && p.src) a.push(p.src);
+          });
+        }
+        return a;
+      }, [])
       .filter(Boolean)
       .reduce(function (p, u) {
         return p.then(function () {
           return pre(u);
         });
       }, Promise.resolve()); /* preload the opening pictures in order so there are no breaks between cuts */
+    segStop();
+    SEGSRC = null;
+    SEGPREV = 0;
+    (SC.opening || []).forEach(function (c) {
+      [c.voice]
+        .concat(
+          (c.lines || []).map(function (l) {
+            return l.voice;
+          }),
+        )
+        .forEach(function (u) {
+          if (!u || SEGDUR[u] !== undefined) return;
+          SEGDUR[u] = 0;
+          try {
+            var t = new Audio();
+            t.preload = "metadata";
+            t.addEventListener("loadedmetadata", function () {
+              SEGDUR[u] = t.duration || 0;
+            });
+            t.src = u;
+          } catch (e) {}
+        });
+    }); /* measure the audio file lengths (the doorbell timing needs them while fast-forwarding) */
     root.setAttribute("data-op", "1"); /* during the opening only: the bottom gradient is not used */
     var nx2 = document.querySelector("#prevbtn .nx2"),
       nx2t = nx2 && nx2.firstChild;
@@ -4134,6 +4571,13 @@
         "꾹 눌러 빨리 감기"; /* the opening advances by itself, so holding down fast-forwards it */
     SKIP = false;
     await G(runArr(SC.opening, 0, my), ep);
+    if (SEG && SEG.a && !SEG.a.paused && !SEG.a.ended) {
+      /* let the last narration line finish before the loading screen takes over (it used to be cut off) */
+      var remS = (SEG.a.duration || 0) - SEG.a.currentTime;
+      if (remS > 0 && remS < 4) await G(new Promise(function (r) { setTimeout(r, remS * 1000 + 200); }), ep);
+    }
+    segStop();
+    SEGSRC = null;
     if (nx2t && nx2t.nodeType === 3) nx2t.nodeValue = "화면을 눌러 다음";
     if (nx2) {
       nx2.classList.remove("ff");
@@ -4142,6 +4586,7 @@
       });
     }
     root.removeAttribute("data-op");
+    poke(); /* the opening is over: the 90 s idle count starts from here */
   }
 
   async function selectScreen(intro) {
@@ -4215,7 +4660,7 @@
       /* first time only: one line appears in the centre of the screen and flows upward while the question follows, and then the cards open */
       box.classList.add("intro");
       var rdy = false,
-        rt = setTimeout(ready, 3600);
+        rt = setTimeout(ready, 2400);
       /* just long enough to read two lines */ function ready() {
         if (rdy) return;
         rdy = true;
@@ -4387,7 +4832,7 @@
     var c = CH[ci],
       k; /* choices not yet made are -1 */
     prog("p1", ci);
-    setBgm(c.bgm);
+    setBgm(c.bgm || (SC && SC.audio && (SC.audio.opening || SC.audio.bgm)));
     if (!(rs && rs.c1 >= 0)) {
       SKIP = false;
       skipOn(true);
@@ -4912,6 +5357,8 @@
       ffT = ffI = 0;
       if (ffOn) {
         ffOn = false;
+        window.__gbdFF = false;
+        if (window.__gbdFFEnd) window.__gbdFFEnd(); /* the narration continues from the line now on screen */
         ffEnd = Date.now();
         lbl("꾹 눌러 빨리 감기");
       }
@@ -4922,6 +5369,8 @@
       stop();
       ffT = setTimeout(function () {
         ffOn = true;
+        window.__gbdFF = true;
+        if (window.__gbdFFBegin) window.__gbdFFBegin(); /* narration is silent while fast-forwarding */
         lbl("빨리 감는 중");
         function go() {
           if (root.getAttribute("data-op") !== "1") return stop();

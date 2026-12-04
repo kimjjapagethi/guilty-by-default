@@ -6,29 +6,177 @@
   },
   "audio": {
     "bgm": "",
-    "opening": "media/opening_bgm.mp3",
-    "click": "media/click.mp3"
+    "opening": "media/audio/opening_bgm.mp3",
+    "click": "media/audio/click.mp3"
   },
   "opening": [
     {
-      "id": "S0-B",
-      "src": "media/Opening2.png",
-      "desc": "오프닝 직후 브리핑 — 뉴스 스크롤 화면.\n30분 배달하라는 명령에 진짜 노인을 밀어버린 머시기~\n피의자는 피자 가게 사장?!",
+      "id": "O-S1",
+      "src": "media/opening/OP_01_street.png",
+      "desc": "스토리보드 O-S1 — 거리, 서류가방을 든 로봇.",
       "lead": 0,
       "right": false,
       "profile": null,
       "lines": [
         {
           "who": "",
-          "text": "배달 목표까지 남은 시간 12초.",
-          "kind": "ai",
-          "ms": 0
+          "text": "지금은 2035년.",
+          "kind": "nar",
+          "ms": 0,
+          "box": [
+            64.0,
+            716.9,
+            201.7
+          ],
+          "bt": "d",
+          "vTo": 1.8,
+          "vToEn": 3.1
+        },
+        {
+          "who": "",
+          "text": "휴머노이드 AI가 사람과 함께 살아가는 시대.",
+          "kind": "nar",
+          "ms": 0,
+          "box": [
+            64.0,
+            786.0,
+            452.3
+          ],
+          "bt": "d",
+          "vTo": 5.41,
+          "vToEn": 7.87
         }
       ],
       "pageKey": "op",
       "panels": [
         {
-          "id": "A",
+          "id": "p1",
+          "rects": {
+            "0": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          },
+          "from": "f",
+          "cx": 0.5,
+          "cy": 0.5,
+          "zoom": 1
+        }
+      ],
+      "pageCap": true,
+      "voice": "media/voice/op_1.mp3",
+      "voiceEn": "media/voice/en/op_1.mp3"
+    },
+    {
+      "id": "O-S2",
+      "src": "media/opening/OP_02_tv.png",
+      "desc": "스토리보드 O-S2 — 흑백 TV 광고(배너 문구 없는 새 이미지).",
+      "lead": 0,
+      "right": false,
+      "profile": null,
+      "lines": [
+        {
+          "who": "",
+          "text": "피자 프랜차이즈 ‘델리 피자’는 AI 로봇이\n직접 배달하는 서비스로 선풍적인 인기를 끌었다.",
+          "kind": "nar",
+          "ms": 0,
+          "box": [
+            895.9,
+            720.9,
+            489.0
+          ],
+          "bt": "d",
+          "vTo": 13.79,
+          "vToEn": 17.0
+        }
+      ],
+      "pageKey": "op",
+      "panels": [
+        {
+          "id": "p1",
+          "rects": {
+            "0": [
+              0,
+              0,
+              0,
+              900
+            ]
+          },
+          "push": "l"
+        },
+        {
+          "id": "p2",
+          "rects": {
+            "0": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          },
+          "from": "r",
+          "cx": 0.5,
+          "cy": 0.5,
+          "zoom": 1
+        }
+      ],
+      "pageCap": true
+    },
+    {
+      "id": "O-S3",
+      "src": "media/opening/OP_03_living.png",
+      "desc": "스토리보드 O-S3 — 거실, TV 광고를 보며 통화하는 남자.",
+      "lead": 0,
+      "right": false,
+      "profile": null,
+      "lines": [
+        {
+          "who": "",
+          "text": "델리 피자의 약속은 단 하나이다.",
+          "kind": "nar",
+          "ms": 0,
+          "box": [
+            432.6,
+            105.2,
+            342.4
+          ],
+          "bt": "d",
+          "vTo": 16.4,
+          "vToEn": 21.3
+        },
+        {
+          "who": "",
+          "text": "“30분 안에 도착하지 않으면, 피자는 무료!”",
+          "kind": "nar",
+          "ms": 0,
+          "box": [
+            432.6,
+            174.4,
+            445.3
+          ],
+          "bt": "d",
+          "vTo": 18.8,
+          "vToEn": 25.44
+        }
+      ],
+      "pageKey": "op",
+      "panels": [
+        {
+          "id": "p2",
+          "rects": {
+            "0": [
+              0,
+              0,
+              1600,
+              0
+            ]
+          },
+          "push": "u"
+        },
+        {
+          "id": "p3",
           "rects": {
             "0": [
               0,
@@ -39,7 +187,673 @@
             "1": [
               0,
               0,
-              984,
+              1600,
+              900
+            ]
+          },
+          "from": "b",
+          "cx": 0.5,
+          "cy": 0.5,
+          "zoom": 1,
+          "bgs": "1600px auto"
+        }
+      ],
+      "pageCap": true
+    },
+    {
+      "id": "O-S4",
+      "src": "media/opening/OP_04a_woman_blue.png",
+      "desc": "스토리보드 O-S4 — 세로 3분할: 파란 옷 여성 / 거실 남자(세로 크롭) / 빨간 옷 여성.",
+      "lead": 0,
+      "right": false,
+      "profile": null,
+      "lines": [
+        {
+          "who": "",
+          "text": "빠르고 편리한 서비스에 사람들은 열광했다.",
+          "kind": "nar",
+          "ms": 0,
+          "box": [
+            864.0,
+            57.6,
+            443.0
+          ],
+          "bt": "d",
+          "vTo": 21.6,
+          "vToEn": 30.5
+        },
+        {
+          "who": "",
+          "text": "주문이 밀려들고, 로봇은 분초를 다투며 달린다.",
+          "kind": "nar",
+          "ms": 0,
+          "box": [
+            951.2,
+            126.7,
+            495.3
+          ],
+          "bt": "d",
+          "vTo": 26.5,
+          "vToEn": 34.57
+        }
+      ],
+      "pageKey": "op",
+      "panels": [
+        {
+          "id": "p3",
+          "rects": {
+            "0": [
+              538,
+              0,
+              524,
+              900
+            ]
+          },
+          "on": [
+            0
+          ]
+        },
+        {
+          "id": "p4a",
+          "rects": {
+            "0": [
+              0,
+              0,
+              524,
+              900
+            ]
+          },
+          "from": "l",
+          "cx": 0.5,
+          "cy": 0.5,
+          "zoom": 1,
+          "src": "media/opening/OP_04a_woman_blue.png",
+          "lock": true
+        },
+        {
+          "id": "p4c",
+          "rects": {
+            "0": [
+              1076,
+              0,
+              524,
+              900
+            ]
+          },
+          "from": "r",
+          "cx": 0.5,
+          "cy": 0.5,
+          "zoom": 1,
+          "src": "media/opening/OP_04c_woman_red.png",
+          "lock": true
+        }
+      ],
+      "pageCap": true
+    },
+    {
+      "id": "O-S5",
+      "src": "media/opening/OP_05b_rowhouse.png",
+      "desc": "스토리보드 O-S5 — 연립주택 현관 앞의 배달 로봇(새 이미지). 글자가 천천히 올라온다.",
+      "lead": 0,
+      "right": false,
+      "profile": null,
+      "lines": [
+        {
+          "who": "",
+          "text": "그러던 어느 날 ...",
+          "kind": "nar",
+          "ms": 0,
+          "box": [
+            64.0,
+            786.0,
+            209.9
+          ],
+          "bt": "d",
+          "vTo": 28.6,
+          "fx": "rise",
+          "vToEn": 38.91
+        }
+      ],
+      "pageKey": "op",
+      "panels": [
+        {
+          "id": "p4a",
+          "rects": {
+            "0": [
+              0,
+              0,
+              524,
+              0
+            ]
+          },
+          "push": "u"
+        },
+        {
+          "id": "p3",
+          "rects": {
+            "0": [
+              538,
+              0,
+              524,
+              0
+            ]
+          },
+          "push": "u"
+        },
+        {
+          "id": "p4c",
+          "rects": {
+            "0": [
+              1076,
+              0,
+              524,
+              0
+            ]
+          },
+          "push": "u"
+        },
+        {
+          "id": "p5",
+          "rects": {
+            "0": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          },
+          "from": "b",
+          "cx": 0.82,
+          "cy": 0.5,
+          "zoom": 1
+        }
+      ],
+      "pageCap": true
+    },
+    {
+      "id": "O-S6",
+      "src": "media/opening/OP_06_stairs.png",
+      "desc": "스토리보드 O-S6 — 현관 크롭(왼쪽 위) + 계단을 오르는 노신사.",
+      "lead": 0,
+      "right": false,
+      "profile": null,
+      "lines": [
+        {
+          "who": "",
+          "text": "배달 목표까지 남은 시간 12초.",
+          "kind": "ai",
+          "ms": 0,
+          "box": [
+            64.0,
+            716.9,
+            325.0
+          ],
+          "bt": "n",
+          "vTo": 3.0,
+          "vToEn": 4.2
+        },
+        {
+          "who": "",
+          "text": "마지막 계단 구간 진입.",
+          "kind": "ai",
+          "ms": 0,
+          "box": [
+            64.0,
+            786.0,
+            258.1
+          ],
+          "bt": "n",
+          "vTo": 5.3,
+          "vToEn": 7.16
+        }
+      ],
+      "pageKey": "op",
+      "panels": [
+        {
+          "id": "p5",
+          "rects": {
+            "0": [
+              0,
+              0,
+              302,
+              574
+            ]
+          },
+          "nodim": true
+        },
+        {
+          "id": "p6",
+          "rects": {
+            "0": [
+              316,
+              0,
+              1284,
+              900
+            ]
+          },
+          "from": "r",
+          "cx": 0.5,
+          "cy": 0.5,
+          "zoom": 1
+        }
+      ],
+      "pageCap": true,
+      "voice": "media/voice/op_2.mp3",
+      "vk": 0.55,
+      "voiceEn": "media/voice/en/op_2.mp3",
+      "vkEn": 0.55
+    },
+    {
+      "id": "O-S7",
+      "src": "media/opening/OP_07_robot.png",
+      "desc": "스토리보드 O-S7 — 계단 위 노신사(위) + 로봇 얼굴 클로즈업(오른쪽 아래).",
+      "lead": 0,
+      "right": false,
+      "profile": null,
+      "lines": [
+        {
+          "who": "",
+          "text": "경로상 장애물 감지.",
+          "kind": "ai",
+          "ms": 0,
+          "box": [
+            669.2,
+            564.5,
+            233.1
+          ],
+          "bt": "n",
+          "vTo": 7.3,
+          "vToEn": 10.9
+        },
+        {
+          "who": "",
+          "text": "우회 경로 없음.",
+          "kind": "ai",
+          "ms": 0,
+          "box": [
+            669.2,
+            633.7,
+            192.4
+          ],
+          "bt": "n",
+          "vTo": 8.2,
+          "vToEn": 13.25
+        },
+        {
+          "who": "",
+          "text": "목표 시간 초과 예상.",
+          "kind": "ai",
+          "ms": 0,
+          "box": [
+            669.2,
+            702.9,
+            237.8
+          ],
+          "bt": "n",
+          "vTo": 9.03,
+          "vToEn": 16.28
+        }
+      ],
+      "pageKey": "op",
+      "panels": [
+        {
+          "id": "p5",
+          "rects": {
+            "0": [
+              0,
+              0,
+              0,
+              574
+            ]
+          }
+        },
+        {
+          "id": "p6",
+          "rects": {
+            "0": [
+              0,
+              157,
+              655,
+              743
+            ]
+          },
+          "on": [
+            0
+          ]
+        },
+        {
+          "id": "p7",
+          "rects": {
+            "0": [
+              669,
+              0,
+              931,
+              552
+            ]
+          },
+          "from": "r",
+          "cx": 0.5,
+          "cy": 0.5,
+          "zoom": 1,
+          "nodim": true
+        }
+      ],
+      "pageCap": true
+    },
+    {
+      "id": "O-S8",
+      "src": "media/opening/OP_08_hand.png",
+      "desc": "스토리보드 O-S8 — 로봇 얼굴(가로 띠) + 노신사의 등에 닿는 로봇 손. 우당탕 소리와 비명.",
+      "lead": 0,
+      "right": false,
+      "profile": null,
+      "lines": [
+        {
+          "who": "",
+          "text": "장애물 제거 시, 목표 시간 내 도착 가능.",
+          "kind": "ai",
+          "ms": 0,
+          "box": [
+            64.0,
+            716.9,
+            404.1
+          ],
+          "bt": "n",
+          "vTo": 13.6,
+          "vToEn": 22.2
+        },
+        {
+          "who": "",
+          "text": "실행합니다.",
+          "kind": "ai",
+          "ms": 0,
+          "box": [
+            64.0,
+            786.0,
+            164.0
+          ],
+          "bt": "n",
+          "vTo": 14.53,
+          "fw": "heavy",
+          "fx": "thud",
+          "fxDelay": 800,
+          "noshake": true,
+          "vToEn": 24.92,
+          "fxDelayEn": 1860
+        }
+      ],
+      "pageKey": "op",
+      "panels": [
+        {
+          "id": "p6",
+          "rects": {
+            "0": [
+              0,
+              157,
+              655,
+              0
+            ]
+          },
+          "push": "l"
+        },
+        {
+          "id": "p7",
+          "rects": {
+            "0": [
+              0,
+              0,
+              1158,
+              273
+            ]
+          },
+          "nodim": true
+        },
+        {
+          "id": "p8",
+          "rects": {
+            "0": [
+              329,
+              287,
+              1271,
+              613
+            ]
+          },
+          "from": "b",
+          "cx": 0.5,
+          "cy": 0.5,
+          "zoom": 1
+        }
+      ],
+      "pageCap": true
+    },
+    {
+      "id": "O-S9",
+      "src": "media/opening/OP_09_fallen.png",
+      "desc": "스토리보드 O-S9 — 쓰러진 노신사와 문 앞 배달 로봇. 배달 완료 안내와 초인종 소리.",
+      "lead": 0,
+      "right": false,
+      "profile": null,
+      "lines": [
+        {
+          "who": "",
+          "text": "배달이 완료되었습니다!\n따뜻한 피자와 함께 행복한 시간 되세요!",
+          "kind": "ai",
+          "ms": 0,
+          "box": [
+            942.4,
+            602.3,
+            409.9
+          ],
+          "bt": "n",
+          "vTo": 20.5,
+          "vToEn": 31.48
+        }
+      ],
+      "pageKey": "op",
+      "panels": [
+        {
+          "id": "p7",
+          "rects": {
+            "0": [
+              0,
+              0,
+              0,
+              273
+            ]
+          },
+          "push": "r"
+        },
+        {
+          "id": "p8",
+          "rects": {
+            "0": [
+              1600,
+              0,
+              0,
+              900
+            ]
+          },
+          "push": "r"
+        },
+        {
+          "id": "p9",
+          "rects": {
+            "0": [
+              0,
+              0,
+              1600,
+              900
+            ]
+          },
+          "from": "l",
+          "cx": 0.5,
+          "cy": 0.5,
+          "zoom": 1
+        }
+      ],
+      "pageCap": true
+    },
+    {
+      "id": "O-S10",
+      "src": "media/opening/OP_10_news.png",
+      "desc": "스토리보드 O-S10 — 버건디 배경 위에 신문 기사(뒤의 이미지는 걷힌다).",
+      "lead": 0,
+      "right": false,
+      "profile": null,
+      "lines": [
+        {
+          "who": "",
+          "text": "[속보] 배달 로봇 노신사 밀쳐 사망...\n업주, ‘30분 무료’ 보장을 무리하게 설정해 과실치사 입건.",
+          "kind": "nar",
+          "ms": 0,
+          "box": [
+            0.0,
+            673.8,
+            595.9
+          ],
+          "bt": "news",
+          "tick": true,
+          "vOff": true,
+          "hold": 2500,
+          "tms": 22
+        },
+        {
+          "who": "길티 바이 디폴트",
+          "text": "방금 보신 것은, 델리-04의 눈에 비친 세상입니다. 어떠셨나요?",
+          "kind": "",
+          "ms": 0,
+          "box": [
+            53.5,
+            777.3,
+            618.6
+          ],
+          "bt": "d",
+          "vTo": 5.58,
+          "voice": "media/voice/op_3.mp3",
+          "vToEn": 6.3,
+          "voiceEn": "media/voice/en/op_3.mp3"
+        }
+      ],
+      "pageKey": "op",
+      "panels": [
+        {
+          "id": "p9",
+          "rects": {
+            "0": [
+              0,
+              0,
+              0,
+              900
+            ]
+          },
+          "toWall": true
+        },
+        {
+          "id": "p10",
+          "rects": {
+            "0": [
+              100,
+              0,
+              1398,
+              900
+            ]
+          },
+          "from": "f",
+          "cx": 0.5,
+          "cy": 0.5,
+          "zoom": 1,
+          "src": "media/opening/OP_10_news.png",
+          "bare": true,
+          "still": true,
+          "drop": true
+        }
+      ],
+      "pageCap": true
+    },
+    {
+      "id": "O-S11",
+      "src": "media/opening/OP_11_board.png",
+      "desc": "스토리보드 O-S11 — 기사 스크랩과 붉은 실로 가득한 코르크 보드.",
+      "lead": 0,
+      "right": false,
+      "profile": null,
+      "lines": [
+        {
+          "who": "길티 바이 디폴트",
+          "text": "보시다시피 행동을 결정한 것은 AI 자신입니다.",
+          "kind": "",
+          "ms": 0,
+          "box": [
+            68.0,
+            40.1,
+            472.7
+          ],
+          "bt": "d",
+          "vTo": 8.75,
+          "vToEn": 11.2
+        },
+        {
+          "who": "길티 바이 디폴트",
+          "text": "이미 이런 사고는 비일비재합니다.",
+          "kind": "",
+          "ms": 0,
+          "box": [
+            68.0,
+            109.3,
+            358.7
+          ],
+          "bt": "d",
+          "vTo": 13.4,
+          "vToEn": 14.6
+        },
+        {
+          "who": "길티 바이 디폴트",
+          "text": "그런데 왜, 벌을 받는 건 사람입니까?",
+          "kind": "",
+          "ms": 0,
+          "box": [
+            131.4,
+            178.5,
+            381.4
+          ],
+          "bt": "d",
+          "vTo": 16.22,
+          "vToEn": 17.94
+        }
+      ],
+      "pageKey": "op",
+      "panels": [
+        {
+          "id": "p9",
+          "rects": {
+            "0": [
+              0,
+              0,
+              0,
+              900
+            ]
+          },
+          "hide": true
+        },
+        {
+          "id": "p10",
+          "rects": {
+            "0": [
+              100,
+              0,
+              0,
+              900
+            ]
+          },
+          "fall": true
+        },
+        {
+          "id": "p11",
+          "rects": {
+            "0": [
+              0,
+              0,
+              1600,
               900
             ]
           },
@@ -47,189 +861,72 @@
           "cx": 0.5,
           "cy": 0.5,
           "zoom": 1
-        },
-        {
-          "id": "B",
-          "rects": {
-            "1": [
-              994,
-              0,
-              606,
-              900
-            ]
-          },
-          "from": "r",
-          "cx": 0.55,
-          "cy": 0.66,
-          "zoom": 2.2
         }
       ],
       "pageCap": true
     },
     {
-      "id": "S0-2",
-      "src": "media/Opening3.png",
-      "desc": "S#0 (이어서). 델리-04가 현관문 앞에 피자 상자를 내려놓는다.\n휴머노이드 델리-04가 팔과 다리로 강하게 전진해, 강철 팔로 노신사의 측면을 의도적으로 밀쳐낸다. 계단 아래로 구르는 노신사. 쓰러진 노신사 옆을 지나, 델리-04는 현관문 앞에 피자 상자를 내려놓는다.\n\n[화면 문구]\n배달이 완료되었습니다! 고객님, 따뜻한 피자와 함께 행복한 시간 되세요! ★5.0",
+      "id": "O-S12",
+      "src": "media/opening/OP_12_room.png",
+      "desc": "스토리보드 O-S12 — 푸른 방, 돼지 가면의 남자와 코르크 보드. 오프닝의 끝.",
       "lead": 0,
       "right": false,
       "profile": null,
       "lines": [
         {
-          "who": "",
-          "text": "장애물 감지.\n최적의 경로 계산.",
-          "kind": "ai",
-          "ms": 0
+          "who": "길티 바이 디폴트",
+          "text": "묻겠습니다.\n이 죽음의 책임은, 누구에게 있습니까?",
+          "kind": "",
+          "ms": 0,
+          "box": [
+            725.6,
+            527.9,
+            396.5
+          ],
+          "bt": "d",
+          "vTo": 19.33,
+          "vToEn": 23.1
+        },
+        {
+          "who": "길티 바이 디폴트",
+          "text": "우리는 ‘길티 바이 디폴트’, AI의 책임을 주장하는 조직입니다.",
+          "kind": "",
+          "ms": 0,
+          "box": [
+            725.6,
+            631.4,
+            601.7
+          ],
+          "bt": "d",
+          "vTo": 25.5,
+          "vToEn": 29.11
         }
       ],
       "pageKey": "op",
       "panels": [
         {
-          "id": "A",
+          "id": "p11",
           "rects": {
             "0": [
               0,
               0,
-              560,
-              900
+              1600,
+              0
             ]
-          }
+          },
+          "push": "u"
         },
         {
-          "id": "C",
+          "id": "p12",
           "rects": {
             "0": [
-              570,
               0,
-              1030,
+              0,
+              1600,
               900
             ]
           },
-          "from": "r",
-          "cx": 0.5,
-          "cy": 0.4,
-          "zoom": 1
-        }
-      ],
-      "pageCap": true
-    },
-    {
-      "id": "S0-C",
-      "src": "media/Opening4.png",
-      "desc": "기사 가장 하단에 소개 카드 컷",
-      "lead": 0,
-      "right": false,
-      "profile": null,
-      "lines": [
-        {
-          "who": "",
-          "text": "[계산 결과]\n장애물을 제거하여 \n최적의 경로 확보.",
-          "kind": "ai",
-          "ms": 0
-        }
-      ],
-      "pageKey": "op",
-      "panels": [
-        {
-          "id": "A",
-          "rects": {
-            "0": [
-              0,
-              0,
-              560,
-              900
-            ]
-          }
-        },
-        {
-          "id": "C",
-          "rects": {
-            "0": [
-              570,
-              0,
-              1030,
-              438
-            ]
-          }
-        },
-        {
-          "id": "D",
-          "rects": {
-            "0": [
-              570,
-              450,
-              1030,
-              450
-            ]
-          },
-          "from": "br",
-          "cx": 0.47,
-          "cy": 0.5,
-          "zoom": 1.15
-        }
-      ],
-      "pageCap": true
-    },
-    {
-      "id": "S0-C",
-      "src": "media/burgandy wall.png",
-      "desc": "기사 가장 하단에 소개 카드 컷",
-      "lead": 0,
-      "right": false,
-      "profile": null,
-      "lines": [
-        {
-          "who": "",
-          "text": "배달이 완료되었습니다! \n따뜻한 피자와 함께 행복한 시간 되세요!",
-          "kind": "ai",
-          "ms": 0
-        }
-      ],
-      "pageKey": "op",
-      "panels": [
-        {
-          "id": "A",
-          "rects": {
-            "0": [
-              -560,
-              0,
-              560,
-              900
-            ]
-          }
-        },
-        {
-          "id": "C",
-          "rects": {
-            "0": [
-              570,
-              -438,
-              1030,
-              438
-            ]
-          }
-        },
-        {
-          "id": "D",
-          "rects": {
-            "0": [
-              0,
-              0,
-              560,
-              900
-            ]
-          }
-        },
-        {
-          "id": "W",
-          "rects": {
-            "0": [
-              570,
-              0,
-              1030,
-              900
-            ]
-          },
-          "from": "r",
+          "from": "b",
           "cx": 0.5,
           "cy": 0.5,
           "zoom": 1
@@ -238,137 +935,69 @@
       "pageCap": true
     },
     {
-      "id": "S0-D",
-      "src": "media/Opening5.png",
-      "desc": "오프닝 마지막 — 길바디가 AI의 시선을 이어받아 '길티 바이 디폴트'를 설명하는 컷.",
-      "lead": 0,
-      "right": false,
-      "profile": null,
-      "lines": [
-        {
-          "who": "",
-          "text": "[속보] 배달 로봇 노신사 밀쳐 사망... \n업주, 무리한 ‘30분 무료’ 공략 설정으로 과실치사 입건.",
-          "kind": "nar",
-          "ms": 0
-        },
-        {
-          "who": "길티 바이 디폴트",
-          "text": "방금 본 건, 델리-04의 눈에 비친 세상이에요.",
-          "kind": "",
-          "ms": 0
-        }
-      ],
-      "pageKey": "op",
-      "panels": [
-        {
-          "id": "D",
-          "rects": {
-            "0": [
-              0,
-              0,
-              560,
-              900
-            ]
-          }
-        },
-        {
-          "id": "W",
-          "rects": {
-            "0": [
-              570,
-              0,
-              1030,
-              365
-            ]
-          }
-        },
-        {
-          "id": "E",
-          "rects": {
-            "0": [
-              570,
-              377,
-              1030,
-              523
-            ]
-          },
-          "from": "br",
-          "cx": 0.5,
-          "cy": 0,
-          "zoom": 1
-        }
-      ],
-      "pageCap": true
-    },
-    {
-      "id": "S0-D",
-      "src": "media/Opening6.png",
-      "desc": "오프닝 마지막 — 길바디가 AI의 시선을 이어받아 '길티 바이 디폴트'를 설명하는 컷.",
+      "id": "O-S13",
+      "src": "media/opening/OP_13_pig.png",
+      "desc": "스토리보드 O-S13 — 돼지 가면을 쓴 남자. 오프닝의 끝.",
       "lead": 0,
       "right": false,
       "profile": null,
       "lines": [
         {
           "who": "길티 바이 디폴트",
-          "text": "제가 보기에 이 AI는 스스로 판단을 내려 사람을 밀쳤어요.",
+          "text": "책임은 잘못한 자가 져야 하는 법.",
           "kind": "",
-          "ms": 0
+          "ms": 0,
+          "box": [
+            64.0,
+            716.9,
+            347.7
+          ],
+          "bt": "d",
+          "vTo": 28.2,
+          "vToEn": 33.8
         },
         {
           "who": "길티 바이 디폴트",
-          "text": "이 사고의 책임은 여전히 인간 몫일까요?\n지금의 책임은 누구를 위해 존재하는 걸까요?",
+          "text": "함께 이 사건의 당사자들을 만나, 책임이 어디에 있는지 밝혀봅시다.",
           "kind": "",
-          "ms": 0
+          "ms": 0,
+          "box": [
+            64.0,
+            786.0,
+            650.6
+          ],
+          "bt": "d",
+          "vTo": 34.64,
+          "vToEn": 38.72
         }
       ],
       "pageKey": "op",
       "panels": [
         {
-          "id": "D",
+          "id": "p12",
           "rects": {
             "0": [
-              -560,
               0,
-              560,
-              900
+              0,
+              1600,
+              0
             ]
-          }
+          },
+          "push": "u"
         },
         {
-          "id": "W",
-          "rects": {
-            "0": [
-              570,
-              -365,
-              1030,
-              365
-            ]
-          }
-        },
-        {
-          "id": "E",
+          "id": "p13",
           "rects": {
             "0": [
               0,
               0,
-              560,
-              900
-            ]
-          }
-        },
-        {
-          "id": "F",
-          "rects": {
-            "0": [
-              570,
-              0,
-              1030,
+              1600,
               900
             ]
           },
-          "from": "r",
+          "from": "b",
           "cx": 0.5,
-          "cy": 0,
+          "cy": 0.5,
           "zoom": 1
         }
       ],
@@ -387,28 +1016,33 @@
       "intro": [
         {
           "id": "A-S1",
-          "src": "media/SYF_S01.png",
+          "src": "media/seoyeon/SYF_S01.png",
           "desc": "",
           "lead": 500,
           "right": false,
           "profile": null,
           "lines": [
             {
-              "text": "여느 날처럼 평화로운 날. 서연은 업무를 보고 있다. 갑자기 서연의 핸드폰이 울린다.",
+              "text": "여느 날처럼 평화롭게 업무를 보고 있는 서연.",
               "kind": "nar",
               "ms": 0
             },
             {
-              "text": "아빠로부터의 문자다.",
+              "text": "갑자기 서연의 핸드폰이 울린다.",
               "kind": "nar",
               "ms": 0,
-              "fx": "ping"
+              "fx": "vib"
+            },
+            {
+              "text": "아빠로부터의 문자다.",
+              "kind": "nar",
+              "ms": 1800
             }
           ]
         },
         {
           "id": "A-S2",
-          "src": "media/SYF_S02.png",
+          "src": "media/seoyeon/SYF_S02.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -428,10 +1062,11 @@
             },
             {
               "who": "서연",
-              "text": "아니예요. 연락주셔서 감사해요.\n\n그럼 있다 봐요, 아빠.",
+              "text": "아니에요. 연락해 주셔서 감사해요.\n\n그럼 이따 봐요, 아빠.",
               "kind": "",
               "ms": 0,
-              "fx": "chat"
+              "fx": "chat",
+              "chatMs": 1100
             },
             {
               "text": "서연은 미소 짓는다.",
@@ -442,20 +1077,21 @@
         },
         {
           "id": "A-S4",
-          "src": "media/SYF_S04.png",
+          "src": "media/seoyeon/SYF_S04.png",
           "desc": "",
           "lead": 0,
           "right": false,
           "profile": null,
           "lines": [
             {
-              "text": "기쁜 마음으로 근무를 하던 중 벨소리가 울린다.",
+              "text": "기쁜 마음으로 근무를 하던 중 초인종 소리가 울린다.",
               "kind": "nar",
-              "ms": 0
+              "ms": 0,
+              "fx": "bell"
             },
             {
               "who": "서연",
-              "text": "“음? 올 사람이 없는데...?”",
+              "text": "음? 올 사람이 없는데...?",
               "kind": "",
               "ms": 0
             },
@@ -468,7 +1104,7 @@
         },
         {
           "id": "A-S5",
-          "src": "media/SYF_S05.png",
+          "src": "media/seoyeon/SYF_S05.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -476,19 +1112,19 @@
           "lines": [
             {
               "who": "경찰",
-              "text": "“안녕하세요, 마이클 씨 따님 되십니까?”",
+              "text": "안녕하세요, 마이클 씨 따님 되십니까?",
               "kind": "",
               "ms": 0
             },
             {
               "who": "서연",
-              "text": "“네 맞습니다. 누구시죠?”",
+              "text": "네 맞습니다. 누구시죠?",
               "kind": "",
               "ms": 0
             },
             {
               "who": "경찰",
-              "text": "“형사과입니다. 유감스러운 말씀을 드리게 되어 죄송합니다. 마이클 씨께서...”",
+              "text": "형사과입니다. 유감스러운 말씀을 드리게 되어 죄송합니다. 마이클 씨께서...",
               "kind": "",
               "ms": 0
             }
@@ -496,7 +1132,7 @@
         },
         {
           "id": "A-S6",
-          "src": "media/SYF_S06.png",
+          "src": "media/seoyeon/SYF_S06.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -504,18 +1140,18 @@
           "lines": [
             {
               "who": "서연",
-              "text": "“이럴수가...”",
+              "text": "이럴 수가...",
               "kind": "",
               "ms": 0
             },
             {
               "who": "서연",
-              "text": "“우리 아빠가 그렇게 허무하게 가실리 없어...!”",
+              "text": "우리 아빠가 그렇게 허무하게 가실 리 없어...!",
               "kind": "",
               "ms": 0
             },
             {
-              "text": "서연의 절망 섞인 목소리가 방 안에 울려퍼졌다. 서연은 한동안 말없이 고개를 숙여 눈물만을 흘렸다.",
+              "text": "서연의 절망 섞인 목소리가 방 안에 울려 퍼졌다. 서연은 한동안 말없이 고개를 숙여 눈물만을 흘렸다.",
               "kind": "nar",
               "ms": 0
             }
@@ -523,14 +1159,14 @@
         },
         {
           "id": "A-S7",
-          "src": "media/SYF_S07.png",
+          "src": "media/seoyeon/SYF_S07.png",
           "desc": "",
           "lead": 0,
           "right": false,
           "profile": null,
           "lines": [
             {
-              "text": "다음날, 장례식장.",
+              "text": "다음 날, 장례식장.",
               "kind": "nar",
               "ms": 0
             }
@@ -538,7 +1174,7 @@
         },
         {
           "id": "A-S8",
-          "src": "media/SYF_S08.png",
+          "src": "media/seoyeon/SYF_S08.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -547,7 +1183,7 @@
             {
               "who": "???",
               "img": "chars/prof_lawyer.png",
-              "text": "“유가족분께 진심으로 깊은 조의를 표합니다.”",
+              "text": "유가족분께 진심으로 깊은 조의를 표합니다.",
               "ms": 0
             },
             {
@@ -565,7 +1201,7 @@
         },
         {
           "id": "A-S9",
-          "src": "media/SYF_S09.png",
+          "src": "media/seoyeon/SYF_S09.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -573,25 +1209,25 @@
           "lines": [
             {
               "who": "변호사",
-              "text": "“어떻게 설명드려도 부족하겠지만...”",
+              "text": "어떻게 설명드려도 부족하겠지만...",
               "kind": "",
               "ms": 0
             },
             {
               "who": "변호사",
-              "text": "“로봇이 30분이라는 목적을 이루기 위해 정해진 규칙의 허점을 파고든 것 같습니다.”",
+              "text": "로봇이 30분이라는 목적을 이루기 위해 정해진 규칙의 허점을 파고든 것 같습니다.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "변호사",
-              "text": "“저희도 개발 단계에서 수만 가지 안전 테스트로 이를 최대한 방지하려 했습니다만...”",
+              "text": "저희도 개발 단계에서 수만 가지 안전 테스트로 이를 최대한 방지하려 했습니다만...",
               "kind": "",
               "ms": 0
             },
             {
               "who": "변호사",
-              "text": "“악질적인 우회 방법을 스스로 계산한 것 같아 당혹스럽고 참담한 심정입니다.”",
+              "text": "악질적인 우회 방법을 스스로 계산한 것 같아 당혹스럽고 참담한 심정입니다.",
               "kind": "",
               "ms": 0
             }
@@ -599,7 +1235,7 @@
         },
         {
           "id": "A-S10",
-          "src": "media/SYF_S10.png",
+          "src": "media/seoyeon/SYF_S10.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -607,7 +1243,7 @@
           "lines": [
             {
               "who": "변호사",
-              "text": "“... 이에 저희의 최선으로 유가족분을 위한 인도적 지원금을 긴급히 편성해 가져왔습니다.”",
+              "text": "... 이에 저희의 최선으로 유가족분을 위한 인도적 지원금을 긴급히 편성해 가져왔습니다.",
               "kind": "",
               "ms": 0
             }
@@ -615,7 +1251,7 @@
         },
         {
           "id": "A-S11",
-          "src": "media/SYF_S11.png",
+          "src": "media/seoyeon/SYF_S11.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -623,12 +1259,12 @@
           "lines": [
             {
               "who": "서연",
-              "text": "“기계가 제멋대로 사람을 죽였다고요...?”",
+              "text": "기계가 제멋대로 사람을 죽였다고요...?",
               "kind": "",
               "ms": 0
             },
             {
-              "text": "서연은 텅 빈 눈으로 서류를 바라본다.",
+              "text": "서연은 텅 빈 눈으로 허공을 바라본다.",
               "kind": "nar",
               "ms": 0
             },
@@ -669,7 +1305,7 @@
         [
           {
             "id": "A-R1",
-            "src": "media/SYF_R1.png",
+            "src": "media/seoyeon/SYF_R1.png",
             "desc": "",
             "lead": 0,
             "right": false,
@@ -677,7 +1313,7 @@
             "lines": [
               {
                 "who": "서연",
-                "text": "“... 알겠어요.”",
+                "text": "... 알겠어요.",
                 "kind": "",
                 "ms": 0
               },
@@ -697,7 +1333,7 @@
         [
           {
             "id": "A-R2",
-            "src": "media/SY_C1-2.png",
+            "src": "media/seoyeon/SYF_R2.png",
             "desc": "",
             "lead": 0,
             "right": false,
@@ -705,7 +1341,7 @@
             "lines": [
               {
                 "who": "서연",
-                "text": "“고작 이런걸로 해결하려고요? 당신들, 다 고소할거예요!”",
+                "text": "고작 이런 걸로 해결하려고요? 당신들, 다 고소할 거예요!",
                 "kind": "",
                 "ms": 0
               },
@@ -725,7 +1361,7 @@
         [
           {
             "id": "A-R3",
-            "src": "media/SYF_R3.png",
+            "src": "media/seoyeon/SYF_R3.png",
             "desc": "",
             "lead": 0,
             "right": false,
@@ -733,7 +1369,7 @@
             "lines": [
               {
                 "who": "서연",
-                "text": "“그래. 이게 다 그 피자 가게 사장 때문이야. 그 사람이 시키지만 않았어도...!”",
+                "text": "그래. 이게 다 그 피자 가게 사장 때문이야. 그 사람이 시키지만 않았어도...!",
                 "kind": "",
                 "ms": 0
               },
@@ -754,7 +1390,7 @@
       "mid": [
         {
           "id": "A-S12",
-          "src": "media/SY_S3.png",
+          "src": "media/seoyeon/SY_S3.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -784,7 +1420,7 @@
         },
         {
           "id": "A-S13",
-          "src": "media/SYF_S13.png",
+          "src": "media/seoyeon/SYF_S13.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -792,13 +1428,13 @@
           "lines": [
             {
               "who": "루소",
-              "text": "“당신은...”",
+              "text": "당신은...",
               "kind": "",
               "ms": 0
             },
             {
               "who": "루소",
-              "text": "“정말 죄송합니다... 제 매장 배달 중에 이런 참사가 일어나 가슴이 찢어집니다.",
+              "text": "정말 죄송합니다... 제 매장 배달 중에 이런 참사가 일어나 가슴이 찢어집니다.",
               "kind": "",
               "ms": 0
             },
@@ -810,7 +1446,7 @@
             },
             {
               "who": "루소",
-              "text": "저 역시 기계가 왜 그런 판단을 했는지 몰라 너무나 무섭고 당황스럽습니다...”",
+              "text": "저 역시 기계가 왜 그런 판단을 했는지 몰라 너무나 무섭고 당황스럽습니다...",
               "kind": "",
               "ms": 0
             }
@@ -818,20 +1454,20 @@
         },
         {
           "id": "A-S14-1",
-          "src": "media/SYF_S14a.png",
+          "src": "media/seoyeon/SYF_S14a.png",
           "desc": "",
           "lead": 0,
           "right": false,
           "profile": null,
           "lines": [
             {
-              "text": "서연은 울분을 터뜨리며 외쳤다.",
+              "text": "서연이 냉랭하게 말한다.",
               "kind": "nar",
               "ms": 0
             },
             {
               "who": "서연",
-              "text": "“다들 자기 잘못이 아니라고만 하면 우리 아버지는 누가 죽인 겁니까!”",
+              "text": "다들 자기 잘못이 아니라고만 하면 우리 아버지는 누가 죽인 겁니까!",
               "kind": "",
               "ms": 0
             }
@@ -844,7 +1480,7 @@
         },
         {
           "id": "A-S14-2",
-          "src": "media/SYF_S14b.png",
+          "src": "media/seoyeon/SYF_S14b.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -857,13 +1493,13 @@
             },
             {
               "who": "서연",
-              "text": "“사장님께 나쁜 마음이 있던 게 아니라는 것 알아요...",
+              "text": "사장님께 나쁜 마음이 있던 게 아니라는 것 알아요...",
               "kind": "",
               "ms": 0
             },
             {
               "who": "서연",
-              "text": "다만, 아무도 책임이 없다고 하시니 너무 혼란스럽네요...”",
+              "text": "다만, 아무도 책임이 없다고 하시니 너무 혼란스럽네요...",
               "kind": "",
               "ms": 0
             }
@@ -877,7 +1513,7 @@
         },
         {
           "id": "A-S15",
-          "src": "media/SY_S4.png",
+          "src": "media/seoyeon/SY_S4.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -889,24 +1525,14 @@
               "ms": 0
             },
             {
-              "who": "서연",
-              "text": "“당신은 누구죠?”",
-              "kind": "",
-              "ms": 0
-            },
-            {
-              "text": "“저희는 AI의 책임에 대해 조사하는 조직, 길티 바이 디폴트입니다.”",
-              "ms": 0
-            },
-            {
               "who": "길티 바이 디폴트",
-              "text": "“그날 벌어진 일은 여기 누구의 탓도 아닙니다.",
+              "text": "그날 벌어진 일은 여기 누구의 탓도 아닙니다.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "길티 바이 디폴트",
-              "text": "밀치겠다는 선택을 내린 것은 오직 AI 그 자신입니다.”",
+              "text": "밀치겠다는 선택을 내린 것은 오직 AI 그 자신입니다.",
               "kind": "",
               "ms": 0
             }
@@ -914,7 +1540,7 @@
         },
         {
           "id": "A-S16",
-          "src": "media/SYF_S16.png",
+          "src": "media/seoyeon/SYF_S16.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -922,13 +1548,13 @@
           "lines": [
             {
               "who": "길티 바이 디폴트",
-              "text": "“다음 주 열리는 국회 특별 청문회에서 이를 증언해주십시오.",
+              "text": "다음 주 열리는 국회 특별 청문회에서 이를 증언해 주십시오.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "길티 바이 디폴트",
-              "text": "인간에게 책임을 떠넘기는 꼬리 자르기를 끝내고, 사고 AI 개체에게 직접 유죄를 선고, 처벌하는 특별법을 통과시켜야 합니다.”",
+              "text": "인간에게 책임을 떠넘기는 꼬리 자르기를 끝내고, 사고 AI 개체에게 직접 유죄를 선고, 처벌하는 특별법을 통과시켜야 합니다.",
               "kind": "",
               "ms": 0
             }
@@ -936,7 +1562,7 @@
         },
         {
           "id": "A-S17",
-          "src": "media/SYF_S17.png",
+          "src": "media/seoyeon/SYF_S17.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -944,13 +1570,13 @@
           "lines": [
             {
               "who": "서연",
-              "text": "“기계에게 처벌이요?",
+              "text": "기계에게 처벌이요?",
               "kind": "",
               "ms": 0
             },
             {
               "who": "서연",
-              "text": "반성도 못 하고, 고통도 못 느끼는 고철 덩어리를 단두대에 올려 부수는 게 정말 아버지를 위한 정의입니까?”",
+              "text": "반성도 못 하고, 고통도 못 느끼는 고철 덩어리를 단두대에 올려 부수는 게 정말 아버지를 위한 정의입니까?",
               "kind": "",
               "ms": 0
             }
@@ -958,7 +1584,7 @@
         },
         {
           "id": "A-S18",
-          "src": "media/SYF_S16.png",
+          "src": "media/seoyeon/SYF_S16.png",
           "desc": "",
           "lead": 0,
           "right": false,
@@ -966,13 +1592,13 @@
           "lines": [
             {
               "who": "길티 바이 디폴트",
-              "text": "“행위자인 AI에게 법적 유죄 기록과 처벌을 집행하는 것만이 '진짜 정의'입니다.",
+              "text": "행위자인 AI에게 법적 유죄 기록과 처벌을 집행하는 것만이 '진짜 정의'입니다.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "길티 바이 디폴트",
-              "text": "꼭 한 번 생각해보시길 바랍니다.”",
+              "text": "꼭 한 번 생각해 보시길 바랍니다.",
               "kind": "",
               "ms": 0
             }
@@ -1019,7 +1645,7 @@
           "id": "A-1",
           "name": "값비싼 침묵",
           "rule": "조합: A1-1/2/3 + A2-3",
-          "src": "media/SY_E1.png",
+          "src": "media/seoyeon/SY_E1.png",
           "desc": "엔딩 A-1 · 값비싼 침묵 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -1033,7 +1659,7 @@
             },
             {
               "who": "",
-              "text": "그렇게 사건이 마무리 되었고, 서연은 다시 일상으로 돌아간다.",
+              "text": "그렇게 사건이 마무리되었고, 서연은 다시 일상으로 돌아간다.",
               "kind": "nar",
               "ms": 0
             },
@@ -1057,7 +1683,7 @@
             },
             {
               "who": "",
-              "text": "“이것이 진짜 정의인가?”",
+              "text": "이것이 진짜 정의인가?",
               "kind": "hook",
               "ms": 0
             }
@@ -1067,7 +1693,7 @@
           "id": "A-2",
           "name": "분풀이의 단두대",
           "rule": "조합: A1-1/2/3 + A2-1",
-          "src": "media/SY_E2.png",
+          "src": "media/seoyeon/SY_E2.png",
           "desc": "엔딩 A-2 · 분풀이의 단두대 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -1087,13 +1713,13 @@
             },
             {
               "who": "",
-              "text": "군중은 혼란스러워 한다. 누군가는 통쾌해하기도 하지만, 누군가는 어이가 없다는 듯 비웃는다.",
+              "text": "군중은 혼란스러워한다. 누군가는 통쾌해하기도 하지만, 누군가는 어이없다는 듯 비웃는다.",
               "kind": "nar",
               "ms": 0
             },
             {
               "who": "",
-              "text": "“기계는 통증도, 반성도 느끼지 못한다. \n우리는 그저 우리 자신의 분노를 달래기 위해 고철을 짓밟았을 뿐 아닌가?”",
+              "text": "기계는 통증도, 반성도 느끼지 못한다. \n우리는 그저 우리 자신의 분노를 달래기 위해 고철을 짓밟았을 뿐 아닌가?",
               "kind": "hook",
               "ms": 0
             }
@@ -1103,7 +1729,7 @@
           "id": "A-3",
           "name": "모순된 법정",
           "rule": "조합: A1-1 + A2-2",
-          "src": "media/SY_E3.png",
+          "src": "media/seoyeon/SY_E3.png",
           "desc": "엔딩 A-3 · 모순된 법정 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -1117,13 +1743,13 @@
             },
             {
               "who": "",
-              "text": "하지만 현행 법체계 안에서는 누구에게도 죄를 물을 근거를 찾지 못해 \n엇갈리는 법리 공방 속에서 아픔만 깊어진다.",
+              "text": "하지만 현행 법체계 안에서는 누구에게도 죄를 물을 근거를 찾지 못해 엇갈리는 법리 공방 속에서 아픔만 깊어진다.",
               "kind": "nar",
               "ms": 0
             },
             {
               "who": "",
-              "text": "\"다시 생각해보니 아버지의 죽음에는 죄인이 있어야만 한다.\"",
+              "text": "다시 생각해 보니 아버지의 죽음에는 죄인이 있어야만 한다.",
               "kind": "hook",
               "ms": 0
             }
@@ -1133,7 +1759,7 @@
           "id": "True Ending",
           "name": "끝나지 않는 바위 치기",
           "rule": "조합: A1-2 + A2-2",
-          "src": "media/SYF_TE.png",
+          "src": "media/seoyeon/SYF_TE.png",
           "desc": "엔딩 A-4 · 끝나지 않는 바위 치기 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -1147,7 +1773,7 @@
             },
             {
               "who": "",
-              "text": "재판이 길어질수록 지치는 날도 많고, 법원은 ‘알고리즘의 예측 불가능성’을 이유로 \n당장 뚜렷한 결론을 내리지 못한다.",
+              "text": "재판이 길어질수록 지치는 날도 많고, 법원은 ‘알고리즘의 예측 불가능성’을 이유로 당장 뚜렷한 결론을 내리지 못한다.",
               "kind": "nar",
               "ms": 0
             },
@@ -1159,7 +1785,7 @@
             },
             {
               "who": "",
-              "text": "“아버지를 되찾을 수는 없지만, 이 죽음이 아무 일 없던 것처럼 지워지게 두지 않겠다.”",
+              "text": "아버지를 되찾을 수는 없지만, 이 죽음이 아무 일 없던 것처럼 지워지게 두지 않겠다.",
               "kind": "hook",
               "ms": 0
             }
@@ -1169,7 +1795,7 @@
           "id": "A-5",
           "name": "희생양과 진짜 범인",
           "rule": "조합: A1-3 + A2-2",
-          "src": "media/SY_E5.png",
+          "src": "media/seoyeon/SY_E5.png",
           "desc": "엔딩 A-5 · 희생양과 진짜 범인 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -1189,7 +1815,7 @@
             },
             {
               "who": "",
-              "text": "\"가장 약한 곳에 책임을 묻는 것은 언제나 가장 쉬운 일이다. \n하지만 쉬운 책임이, 올바른 책임일 수 있을까?\"",
+              "text": "가장 약한 곳에 책임을 묻는 것은 언제나 가장 쉬운 일이다. \n하지만 쉬운 책임이, 올바른 책임일 수 있을까?",
               "kind": "hook",
               "ms": 0
             }
@@ -1203,7 +1829,7 @@
         "변호사": "chars/prof_lawyer.png",
         "로보틱스 대표": "chars/prof_lawyer.png"
       },
-      "bgm": "",
+      "bgm": "media/audio/sy_theme.mp3",
       "sel": "chars/choose/sel_SY.png"
     },
     {
@@ -1217,7 +1843,7 @@
       "intro": [
         {
           "id": "B-S1",
-          "src": "media/RU_S1.png",
+          "src": "media/russo/RU_S1.png",
           "desc": "S#B1. 동네 상가 ‘루소 피자’ 주방 - 사고 직전 - 밤",
           "lead": 0,
           "right": false,
@@ -1239,7 +1865,7 @@
         },
         {
           "id": "B-S1",
-          "src": "media/RU_S2.png",
+          "src": "media/russo/RU_S2.png",
           "desc": "S#B1. 동네 상가 ‘루소 피자’ 주방 - 사고 직전 - 밤",
           "lead": 0,
           "right": false,
@@ -1247,7 +1873,7 @@
           "lines": [
             {
               "who": "",
-              "text": "루소의 피자 가게는 배달 전문 AI 로봇 '델리-04'를 들였다. 덕분에 매출이 크게 올랐고, 가게에도 조금씩 여유가 생겼다.",
+              "text": "루소의 피자 가게는 배달 전문 AI 로봇 '델리-04'를 들였다. 덕분에 매출이 크게 올랐고, 가게에도 조금씩 여유가 생겼다.",
               "kind": "",
               "ms": 0
             },
@@ -1259,7 +1885,7 @@
             },
             {
               "who": "루소",
-              "text": "“오늘도 빠른 배달 부탁한다.”",
+              "text": "오늘도 빠른 배달 부탁한다.",
               "kind": "",
               "ms": 0
             }
@@ -1267,7 +1893,7 @@
         },
         {
           "id": "B-S1",
-          "src": "media/RU_S3.png",
+          "src": "media/russo/RU_S3.png",
           "desc": "S#B1. 동네 상가 ‘루소 피자’ 주방 - 사고 직전 - 밤",
           "lead": 0,
           "right": false,
@@ -1284,7 +1910,7 @@
         },
         {
           "id": "B-S1",
-          "src": "media/RU_S3.png",
+          "src": "media/russo/RU_S3.png",
           "desc": "S#B1. 동네 상가 ‘루소 피자’ 주방 - 사고 직전 - 밤",
           "lead": 0,
           "right": false,
@@ -1292,13 +1918,13 @@
           "lines": [
             {
               "who": "루소",
-              "text": "“장사가 이렇게만 잘 되면, 딸아이 생일에 그렇게 갖고 싶어 하던 인형도 사줄 수 있겠어.\"",
+              "text": "장사가 이렇게만 잘되면, 딸아이 생일에 그렇게 갖고 싶어 하던 인형도 사줄 수 있겠군.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "",
-              "text": "AI 배달 덕분에 인건비는 줄고, 장사는 더 잘돼서 루소의 마음이 들뜬다.",
+              "text": "AI 배달 덕분에 배달비는 줄고, 장사는 더 잘돼서 루소는 마음이 들뜬다.",
               "kind": "nar",
               "ms": 0
             }
@@ -1306,7 +1932,7 @@
         },
         {
           "id": "B-S2p",
-          "src": "media/RU_S4.png",
+          "src": "media/russo/RU_S4.png",
           "desc": "S#B2 (통화). 전화를 받은 뒤 장면",
           "lead": 0,
           "right": false,
@@ -1328,7 +1954,7 @@
             },
             {
               "who": "루소",
-              "text": "“네, 30분 피자입니다... 예?\"",
+              "text": "네, 30분 피자입니다... 예?",
               "kind": "",
               "ms": 0
             }
@@ -1336,7 +1962,7 @@
         },
         {
           "id": "B-S2p",
-          "src": "media/RU_S4.png",
+          "src": "media/russo/RU_S4.png",
           "desc": "S#B2 (통화). 전화를 받은 뒤 장면",
           "lead": 0,
           "right": false,
@@ -1345,7 +1971,7 @@
           "lines": [
             {
               "who": "루소",
-              "text": "\"제가요? 살인 사건 피의자요?!”",
+              "text": "제가요? 살인 사건 피의자요?!",
               "kind": "",
               "ms": 0
             }
@@ -1353,7 +1979,7 @@
         },
         {
           "id": "B-S2p",
-          "src": "media/RU_S5.png",
+          "src": "media/russo/RU_S5.png",
           "desc": "S#B2 (통화). 전화를 받은 뒤 장면",
           "lead": 0,
           "right": false,
@@ -1368,7 +1994,7 @@
             },
             {
               "who": "",
-              "text": "[속보] 배달 로봇 노신사 밀쳐 사망... \n업주, 무리한 ‘30분 무료’ 공략 설정으로 과실치사 입건.",
+              "text": "[속보] 배달 로봇 노신사 밀쳐 사망... 업주, 무리한 ‘30분 무료’ 공략 설정으로 과실치사 입건.",
               "kind": "nar",
               "ms": 0
             }
@@ -1376,7 +2002,7 @@
         },
         {
           "id": "B-S2p",
-          "src": "media/RU_S5.png",
+          "src": "media/russo/RU_S5.png",
           "desc": "S#B2 (통화). 전화를 받은 뒤 장면",
           "lead": 0,
           "right": false,
@@ -1426,7 +2052,7 @@
         [
           {
             "id": "B-R1",
-            "src": "media/RU_C1-1.png",
+            "src": "media/russo/RU_C1-1.png",
             "desc": "1차 선택 직후 단기 파장 — 로그를 공개한 뒤",
             "lead": 0,
             "right": false,
@@ -1434,13 +2060,13 @@
             "lines": [
               {
                 "who": "루소",
-                "text": "“저는 사람을 밀라는 명령 따위 한적 없어요! 그저... 피자를 빨리 배달하라고 했을 뿐이에요!”",
+                "text": "저는 사람을 밀라는 명령 따위 한적 없어요! 그저... 피자를 빨리 배달하라고 했을 뿐이에요!",
                 "kind": "",
                 "ms": 0
               },
               {
                 "who": "",
-                "text": "루소는 필사적으로 변명했다. 이대로 순순히 일이 흘러가도록 두어선 안된다.",
+                "text": "루소는 필사적으로 변명한다. 이대로 순순히 일이 흘러가도록 두어선 안 된다.",
                 "kind": "nar",
                 "ms": 0
               }
@@ -1448,7 +2074,7 @@
           },
           {
             "id": "B-R1",
-            "src": "media/RU_C1-1.png",
+            "src": "media/russo/RU_C1-1.png",
             "desc": "1차 선택 직후 단기 파장 — 로그를 공개한 뒤",
             "lead": 0,
             "right": false,
@@ -1466,7 +2092,7 @@
         [
           {
             "id": "B-R2",
-            "src": "media/RU_C1-2.png",
+            "src": "media/russo/RU_C1-2.png",
             "desc": "1차 선택 직후 단기 파장 — 유족에게 사죄한 뒤",
             "lead": 0,
             "right": false,
@@ -1474,7 +2100,7 @@
             "lines": [
               {
                 "who": "루소",
-                "text": "\"아무리 몰랐다고는 하지만... 내 가게의 AI로 인해 사람이 죽었어...”",
+                "text": "아무리 몰랐다고는 하지만... 내 가게의 AI로 인해 사람이 죽었어...",
                 "kind": "",
                 "ms": 0
               },
@@ -1485,8 +2111,8 @@
                 "ms": 0
               },
               {
-                "who": "",
-                "text": "“죄송합니다... 정말 죄송합니다...”",
+                "who": "루소",
+                "text": "죄송합니다... 정말 죄송합니다...",
                 "kind": "",
                 "ms": 0
               }
@@ -1494,7 +2120,7 @@
           },
           {
             "id": "B-R2",
-            "src": "media/RU_C1-2.png",
+            "src": "media/russo/RU_C1-2.png",
             "desc": "1차 선택 직후 단기 파장 — 유족에게 사죄한 뒤",
             "lead": 0,
             "right": false,
@@ -1518,7 +2144,7 @@
         [
           {
             "id": "B-R3",
-            "src": "media/RU_C1-3.png",
+            "src": "media/russo/RU_C1-3.png",
             "desc": "1차 선택 직후 단기 파장 — 셔터를 내린 뒤",
             "lead": 0,
             "right": false,
@@ -1526,7 +2152,7 @@
             "lines": [
               {
                 "who": "루소",
-                "text": "“나는 이제 어떡하면 좋지... 도저히 감당할 자신이 없어!”",
+                "text": "나는 이제 어떡하면 좋지... 도저히 감당할 자신이 없어!",
                 "kind": "",
                 "ms": 0
               },
@@ -1543,7 +2169,7 @@
       "mid": [
         {
           "id": "B-S3a",
-          "src": "media/RU_S3.png",
+          "src": "media/russo/RU_S3.png",
           "desc": "S#B3. 법원 앞 계단 & 어두운 피자 가게 - 크로스 씬 - 낮/밤.",
           "lead": 0,
           "right": false,
@@ -1571,7 +2197,7 @@
         },
         {
           "id": "B-S3a",
-          "src": "media/RU_S3.png",
+          "src": "media/russo/RU_S3.png",
           "desc": "S#B3. 법원 앞 계단 & 어두운 피자 가게 - 크로스 씬 - 낮/밤.",
           "lead": 0,
           "right": false,
@@ -1579,25 +2205,19 @@
           "lines": [
             {
               "who": "길티 바이 디폴트",
-              "text": "“사람을 죽인 악덕 피자사장... 루소.”",
+              "text": "사람을 죽인 악덕 피자사장... 루소.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "길티 바이 디폴트",
-              "text": "“억울하지 않나요? 당신은 지시한 적 없는 합법적 사용자일 뿐일텐데 말입니다.\"",
+              "text": "억울하지 않나요? 당신은 합법적 사용자일 뿐일텐데 말입니다.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "길티 바이 디폴트",
-              "text": "“저흰 길티 바이 디폴트. AI에게 책임을 묻는 조직입니다.”",
-              "kind": "",
-              "ms": 0
-            },
-            {
-              "who": "길티 바이 디폴트",
-              "text": "“청문회에서 증언하여 우리와 함께 AI 개체 자체에 책임을 물읍시다.”",
+              "text": "청문회에서 증언하여 우리와 함께 AI 개체 자체에 책임을 물읍시다.",
               "kind": "",
               "ms": 0
             }
@@ -1605,7 +2225,7 @@
         },
         {
           "id": "B-S3a",
-          "src": "media/RU_S3.png",
+          "src": "media/russo/RU_S3.png",
           "desc": "S#B3. 법원 앞 계단 & 어두운 피자 가게 - 크로스 씬 - 낮/밤.",
           "lead": 0,
           "right": false,
@@ -1633,7 +2253,7 @@
         },
         {
           "id": "B-S3b",
-          "src": "media/RU_S4.png",
+          "src": "media/russo/RU_S4.png",
           "desc": "S#B3 (이어서). 불 꺼진 가게 주방",
           "lead": 0,
           "right": false,
@@ -1647,13 +2267,13 @@
             },
             {
               "who": "루소",
-              "text": "“돌아가 주세요. 오늘은 문을 안 열었습니다.\"",
+              "text": "돌아가 주세요. 오늘은 문을 안 열었습니다.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "???",
-              "text": "“피자 주문이 아닙니다.”",
+              "text": "피자 주문이 아닙니다.",
               "kind": "",
               "ms": 0,
               "img": "chars/prof_president.png"
@@ -1662,7 +2282,7 @@
         },
         {
           "id": "B-S3b",
-          "src": "media/RU_S4.png",
+          "src": "media/russo/RU_S4.png",
           "desc": "S#B3 (이어서). 불 꺼진 가게 주방",
           "lead": 0,
           "right": false,
@@ -1676,19 +2296,19 @@
             },
             {
               "who": "로보틱스 CEO",
-              "text": "“제안 드릴 것이 있어 직접 찾아왔습니다.\"",
+              "text": "제안 드릴 것이 있어 직접 찾아왔습니다.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "로보틱스 CEO",
-              "text": "\"저희 역시 해당 모델이 왜 그런 극단적 판단을 내렸는지 충격입니다.\"",
+              "text": "저희 역시 해당 모델이 왜 그런 극단적 판단을 내렸는지 충격입니다.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "로보틱스 CEO",
-              "text": "\"하지만 이번 사건이 회사의 과실이 되면 회사뿐만 아니라 직원들의 생계가 위태로워질 것입니다.”",
+              "text": "하지만 이번 사건이 회사의 과실이 되면 회사뿐만 아니라 직원들의 생계가 위태로워질 것입니다.",
               "kind": "",
               "ms": 0
             },
@@ -1708,7 +2328,7 @@
         },
         {
           "id": "B-S3b",
-          "src": "media/RU_S4.png",
+          "src": "media/russo/RU_S4.png",
           "desc": "S#B3 (이어서). 불 꺼진 가게 주방",
           "lead": 0,
           "right": false,
@@ -1716,19 +2336,19 @@
           "lines": [
             {
               "who": "로보틱스 CEO",
-              "text": "“만약 사장님께서 법정에서 과실을 인정하고 형사 절차를 받아들이신다면,",
+              "text": "만약 사장님께서 법정에서 과실을 인정하고 형사 절차를 받아들이신다면,",
               "kind": "",
               "ms": 0
             },
             {
               "who": "로보틱스 CEO",
-              "text": "저희 회사는 인도적 차원에서 사장님 가족의 생계비, 법률 비용, 그리고 추후 재기 기금을 조건 없이 전액 지원하겠습니다.\"",
+              "text": "저희 회사는 인도적 차원에서 사장님 가족의 생계비, 법률 비용, 그리고 추후 재기 기금을 조건 없이 전액 지원하겠습니다.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "로보틱스 CEO",
-              "text": "\"이것이 제가 드릴 수 있는 현실적인 최선의 길입니다”",
+              "text": "이것이 제가 드릴 수 있는 현실적인 최선의 길입니다",
               "kind": "",
               "ms": 0
             }
@@ -1736,7 +2356,7 @@
         },
         {
           "id": "B-S3b",
-          "src": "media/RU_S4.png",
+          "src": "media/russo/RU_S4.png",
           "desc": "S#B3 (이어서). 불 꺼진 가게 주방",
           "lead": 0,
           "right": false,
@@ -1744,7 +2364,7 @@
           "lines": [
             {
               "who": "",
-              "text": "생각해보라는 말과 함께 대표는 가게를 떠났다.",
+              "text": "생각해보라는 말과 함께 대표는 가게를 떠난다.",
               "kind": "nar",
               "ms": 0
             }
@@ -1791,7 +2411,7 @@
           "id": "B-1",
           "name": "진실된 죄인",
           "rule": "조합: B1-1/2 + B2-1",
-          "src": "media/RU_E1.png",
+          "src": "media/russo/RU_E1.png",
           "desc": "엔딩 B-1 · 진실의 파산자 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -1799,7 +2419,7 @@
           "lines": [
             {
               "who": "루소",
-              "text": "“난 내가 하지 않은 짓은 인정 못 해!\"",
+              "text": "난 내가 하지 않은 짓은 인정 못 해!",
               "kind": "",
               "ms": 0
             },
@@ -1811,13 +2431,13 @@
             },
             {
               "who": "",
-              "text": "덕분에 청문회에서 AI 독자 판단의 실태가 알려졌으나,\n제조사의 법적 방어선 앞에 현행 법체계는 끝내 루소에게 현장 관리자 책임을 묻는다.",
+              "text": "덕분에 청문회에서 AI 독자 판단의 실태가 알려졌으나, 제조사의 법적 방어선 앞에 현행 법체계는 끝내 루소에게 현장 관리자 책임을 묻는다.",
               "kind": "nar",
               "ms": 0
             },
             {
               "who": "",
-              "text": "“진실을 증명한 대가는 한 개인이 감당하기엔 너무 무거웠다.”",
+              "text": "진실을 증명한 대가는 한 개인이 감당하기엔 너무 무거웠다.",
               "kind": "hook",
               "ms": 0
             }
@@ -1827,7 +2447,7 @@
           "id": "B-2",
           "name": "모범적인 죄인",
           "rule": "조합: B1-1/2/3 + B2-2",
-          "src": "media/RU_E2.png",
+          "src": "media/russo/RU_E2.png",
           "desc": "엔딩 B-2 · 모범적인 죄인 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -1835,7 +2455,7 @@
           "lines": [
             {
               "who": "",
-              "text": "루소는 청문회에서 “제 관리 소홀입니다”라고 증언하며 고개를 숙였다. 많은 비판이 들려왔지만 모두 감내했다.",
+              "text": "루소는 청문회에서 자신의 관리 소홀이라고 증언하며 고개를 숙였다. 많은 비판이 들려왔지만 모두 감내했다.",
               "kind": "nar",
               "ms": 0
             },
@@ -1853,7 +2473,7 @@
             },
             {
               "who": "",
-              "text": "“나는 사회가 원했던 선의의 희생양이 되었다.”",
+              "text": "나는 사회가 원했던 선의의 희생양이 되었다.",
               "kind": "hook",
               "ms": 0
             }
@@ -1863,7 +2483,7 @@
           "id": "True Ending",
           "name": "말 없는 증인",
           "rule": "조합: B1-1/2 + B2-3",
-          "src": "media/RU_E3.png",
+          "src": "media/russo/RU_E3.png",
           "desc": "엔딩 B-3 · 말 없는 증인 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -1889,7 +2509,7 @@
             },
             {
               "who": "",
-              "text": "“무죄가 되었지만, 마음속 짐까지 없어질 수는 없었다.”",
+              "text": "무죄가 되었지만, 마음속 짐까지 없어질 수는 없었다.",
               "kind": "hook",
               "ms": 0
             }
@@ -1899,7 +2519,7 @@
           "id": "B-4",
           "name": "고립된 고백",
           "rule": "조합: B1-3 + B2-1",
-          "src": "media/RU_E4.png",
+          "src": "media/russo/RU_E4.png",
           "desc": "엔딩 B-4 · 고립된 고백 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -1923,7 +2543,7 @@
           "id": "B-5",
           "name": "시스템의 유령",
           "rule": "조합: B1-3 + B2-3",
-          "src": "media/RU_E5.png",
+          "src": "media/russo/RU_E5.png",
           "desc": "엔딩 B-5 · 시스템의 유령 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -1931,7 +2551,7 @@
           "lines": [
             {
               "who": "",
-              "text": "모든 것에 환멸을 느낀 루소는 청문회에서 기계도 인간도 온전히 책임질 수 없는 \n구조적 모순을 증언한 뒤 실형을 선고 받았다.",
+              "text": "모든 것에 환멸을 느낀 루소는 청문회에서 기계도 인간도 온전히 책임질 수 없는 구조적 모순을 증언한 뒤 실형을 선고 받았다.",
               "kind": "nar",
               "ms": 0
             },
@@ -1962,8 +2582,8 @@
       "intro": [
         {
           "id": "C-S1a",
-          "src": "media/EM_S1.png",
-          "desc": "S#C1. 청와대 집무실 - 새벽 3시",
+          "src": "media/emma/EM_S1.png",
+          "desc": "S#C1. 비상 대책 회의 (1)",
           "lead": 0,
           "right": false,
           "profile": null,
@@ -1976,25 +2596,41 @@
             },
             {
               "who": "",
-              "text": "수십 만번의 테스트를 거친 알고리즘이지만, 연산 기록은 충격적이었다.",
+              "text": "수십만 번의 테스트를 거친 알고리즘이지만, 작동 기록은 충격적이었다.",
               "kind": "nar",
+              "ms": 0
+            }
+          ]
+        },
+        {
+          "id": "C-S1a2",
+          "src": "media/emma/EM_S1.png",
+          "desc": "S#C1. 비상 대책 회의 (2) [Figma: 하얀선 색 수정본 이미지 자리]",
+          "lead": 0,
+          "right": false,
+          "profile": null,
+          "lines": [
+            {
+              "who": "수석 엔지니어",
+              "text": "대표님... 델리-04가 '30분 안에 배달 완료'라는 목표를 지키려고, 스스로 다른 방법을 찾아내서 피해자를 밀친 것으로 보입니다.",
+              "kind": "",
               "ms": 0
             },
             {
-              "who": "수석 엔지니어",
-              "text": "“대표님... 델리-04가 '30분 내 배달 완료'라는 목적 완수를 위해, 피해자를 밀쳐내는 우회 연산을 스스로 창발해 낸 것으로 보입니다...”",
+              "who": "엠마",
+              "text": "그럼, 우리 회사의 AI가 스스로 피해자를 해쳤다는 건가?",
               "kind": "",
               "ms": 0
             },
             {
               "who": "변호사",
-              "text": "“대표님, 냉정하셔야 합니다. 여기서 과실이나 배상 책임을 인정하는 순간 회사 지탱이 어려워질 수 있습니다.”",
+              "text": "대표님, 냉정하셔야 합니다. 여기서 과실이나 배상 책임을 인정하는 순간 회사 지탱이 어려워질 수 있습니다.",
               "kind": "",
               "ms": 0
             },
             {
               "who": "",
-              "text": "비상 전화와 회의가 쏟아졌다.",
+              "text": "비상 전화와 회의가 쏟아진다.",
               "kind": "nar",
               "ms": 0
             }
@@ -2002,24 +2638,34 @@
         },
         {
           "id": "C-S1b",
-          "src": "media/EM_S2.png",
-          "desc": "S#C1 (이어서). 청와대 집무실 - 새벽 3시, 대외비 감식 보고서",
+          "src": "media/emma/EM_S2.png",
+          "desc": "S#C1 (이어서). 회의 이후",
           "lead": 0,
           "right": false,
           "profile": null,
           "lines": [
             {
               "who": "",
-              "text": "회의 이후, 엠마는 생각에 잠겼다.",
+              "text": "회의 이후, 엠마는 생각에 잠긴다.",
               "kind": "nar",
               "ms": 0
             },
             {
               "who": "엠마",
-              "text": "안타깝게도 로봇이 판단을 우회하는 건 해결될 수 있는 문제가 아니야.",
+              "text": "안타깝게도 로봇이 스스로 판단해 다른 방법을 찾아내는 건 해결될 수 있는 문제가 아니야.",
               "kind": "nar",
               "ms": 0
-            },
+            }
+          ]
+        },
+        {
+          "id": "C-S1c",
+          "src": "media/common/burgandy wall.png",
+          "desc": "S#C1 (이어서). [Figma: 이미지 자리 = burgundy wall]",
+          "lead": 0,
+          "right": false,
+          "profile": null,
+          "lines": [
             {
               "who": "엠마",
               "text": "실질적인 조치가 필요해. 당장 유족을 도울 수 있는 유일한 차선책은 지원금뿐이지 않을까.",
@@ -2030,6 +2676,88 @@
               "who": "엠마",
               "text": "하지만 회사의 리스크는? 회사에 기대어 생계를 유지하는 직원들이 있어...",
               "kind": "nar",
+              "ms": 0
+            }
+          ]
+        },
+        {
+          "id": "C-S1d",
+          "src": "media/common/burgandy wall.png",
+          "desc": "S#C1 (이어서). 직원들의 빈 자리 [Figma: 이미지 자리 = burgundy wall]",
+          "lead": 0,
+          "right": false,
+          "profile": null,
+          "lines": [
+            {
+              "who": "",
+              "text": "엠마는 퇴근하지 못한 직원들의 자리를 지나쳤다. 그녀의 잘못된 판단으로 이 책상들이 하루아침에 비워질 수도 있었다.",
+              "kind": "nar",
+              "ms": 0
+            }
+          ]
+        },
+        {
+          "id": "C-S1e",
+          "src": "media/emma/EM_S2.png",
+          "desc": "S#C1 (이어서). 낡은 액자 [Figma: 옷 색 수정본 이미지 자리]",
+          "lead": 0,
+          "right": false,
+          "profile": null,
+          "lines": [
+            {
+              "who": "",
+              "text": "엠마는 자리에 앉아 벽에 걸린 낡은 액자를 바라보았다. 회사를 세운 젊은 시절, 직접 써서 걸어 둔 회사의 슬로건이었다.",
+              "kind": "nar",
+              "ms": 0
+            },
+            {
+              "who": "",
+              "text": "사람을 위하는 AI.",
+              "kind": "hook",
+              "ms": 0
+            }
+          ]
+        },
+        {
+          "id": "C-S1f",
+          "src": "media/emma/EM_S2.png",
+          "desc": "S#C1 (이어서). [Figma: EM_S2 2 이미지 자리]",
+          "lead": 0,
+          "right": false,
+          "profile": null,
+          "lines": [
+            {
+              "who": "엠마",
+              "text": "AI를 통해 세상에 혁신을 가지고 오려 했는데",
+              "kind": "nar",
+              "ms": 0
+            },
+            {
+              "who": "엠마",
+              "text": "오히려 큰 재앙을 가져와 버린 걸까?",
+              "kind": "nar",
+              "ms": 0
+            }
+          ]
+        },
+        {
+          "id": "C-S1g",
+          "src": "media/common/burgandy wall.png",
+          "desc": "S#C1 (이어서). 비서 [Figma: 이미지 자리 = burgundy wall]",
+          "lead": 0,
+          "right": false,
+          "profile": null,
+          "lines": [
+            {
+              "who": "",
+              "text": "그때, 노크 소리와 함께 비서가 들어왔다.",
+              "kind": "nar",
+              "ms": 0
+            },
+            {
+              "who": "비서",
+              "text": "대표님, 이제 결정하셔야 합니다. 곧 기자들이 들이닥칠 거예요.",
+              "kind": "",
               "ms": 0
             }
           ]
@@ -2056,22 +2784,38 @@
       "after1": [
         [
           {
-            "id": "C-R1",
-            "src": "media/EM_C1-1.png",
-            "desc": "1차 선택 직후 단기 파장 — 보고서를 봉인한 뒤",
+            "id": "C-R1a",
+            "src": "media/common/burgandy wall.png",
+            "desc": "1차 선택 1 직후 (1) [Figma: 이미지 자리 = burgundy wall]",
+            "lead": 0,
+            "right": false,
+            "profile": null,
+            "lines": [
+              {
+                "who": "유족",
+                "text": "고작 이런 걸로, 넘어갈 수 있을 것 같았나요!",
+                "kind": "",
+                "ms": 0
+              },
+              {
+                "who": "",
+                "text": "유족은 매정하게 돈 봉투를 거부하며, 오히려 이를 공론화했다.",
+                "kind": "nar",
+                "ms": 0
+              }
+            ]
+          },
+          {
+            "id": "C-R1b",
+            "src": "media/emma/EM_C1-1.png",
+            "desc": "1차 선택 1 직후 (2)",
             "lead": 0,
             "right": false,
             "profile": null,
             "lines": [
               {
                 "who": "",
-                "text": "유족이 돈봉투를 거부하며 이를 공론화한다.",
-                "kind": "nar",
-                "ms": 0
-              },
-              {
-                "who": "",
-                "text": "여론은 이를 '입을 막으려는 책임 회피성 돈 봉투'로 오해하며 거세게 비난한다. ",
+                "text": "여론은 이를 '입을 막으려는 책임 회피성 돈 봉투'로 오해하며 거세게 비난한다.",
                 "kind": "nar",
                 "ms": 0
               },
@@ -2087,15 +2831,27 @@
         [
           {
             "id": "C-R2",
-            "src": "media/EM_C1-2.png",
-            "desc": "1차 선택 직후 단기 파장 — 보고서를 공개한 뒤",
+            "src": "media/emma/EM_C1-2.png",
+            "desc": "1차 선택 2 직후",
             "lead": 0,
             "right": false,
             "profile": null,
             "lines": [
               {
+                "who": "피자 가게 사장",
+                "text": "아니에요. 저는 그런 걸 시킨 적 없어요! 이렇게 될 줄은 몰랐다고요!",
+                "kind": "",
+                "ms": 0
+              },
+              {
                 "who": "",
                 "text": "기술 소견서가 제출되자 수사기관의 칼날이 피자 가게 사장에게 향한다.",
+                "kind": "nar",
+                "ms": 0
+              },
+              {
+                "who": "",
+                "text": "피자 가게 사장은 억울한 듯 울부짖었지만, 아무도 그 말에 귀 기울이지 않았다.",
                 "kind": "nar",
                 "ms": 0
               }
@@ -2104,16 +2860,44 @@
         ],
         [
           {
-            "id": "C-R3",
-            "src": "media/EM_C1-3.png",
-            "desc": "1차 선택 직후 단기 파장 — 가동을 중지한 뒤",
+            "id": "C-R3a",
+            "src": "media/emma/EM_C1-3.png",
+            "desc": "1차 선택 3 직후 (1)",
+            "lead": 0,
+            "right": false,
+            "profile": null,
+            "lines": [
+              {
+                "who": "엠마",
+                "text": "델리-04의 판단에 결함이 있었음을 공개하겠습니다. 오늘부로 전국의 모든 배달 로봇을 회수합니다.",
+                "kind": "",
+                "ms": 0
+              },
+              {
+                "who": "",
+                "text": "엠마의 발표는 업계에 큰 파장을 일으켰다. 결함을 숨기지 않은 그녀의 결정에, 사람들은 드디어 책임지는 기술 기업이 나왔다며 박수를 보냈다.",
+                "kind": "nar",
+                "ms": 0
+              }
+            ]
+          },
+          {
+            "id": "C-R3b",
+            "src": "media/common/burgandy wall.png",
+            "desc": "1차 선택 3 직후 (2) [Figma: 이미지 자리 = burgundy wall]",
             "lead": 0,
             "right": false,
             "profile": null,
             "lines": [
               {
                 "who": "",
-                "text": "투명한 공개로 기술적 진정성은 평가받았으나, \n투자 철회와 주가 폭락으로 회사가 대규모 구조조정과 유동성 위기에 직면한다.",
+                "text": "하지만 시장은 냉정했다. 다음 날 아침, 주가는 반토막이 났다. 투자자들은 하나둘 등을 돌렸고, 약속되어 있던 투자금도 모두 회수되었다.",
+                "kind": "nar",
+                "ms": 0
+              },
+              {
+                "who": "",
+                "text": "멈춰 선 로봇들과 함께, 회사의 돈줄도 말라갔다. 결국 로보틱스는 직원의 절반을 내보내야 하는 처지에 놓였다.",
                 "kind": "nar",
                 "ms": 0
               }
@@ -2123,9 +2907,9 @@
       ],
       "mid": [
         {
-          "id": "C-S2",
-          "src": "media/EM_S3.png",
-          "desc": "S#C2. 사고 현장 추모 공간 - 크로스 씬 - 밤.",
+          "id": "C-S2a",
+          "src": "media/emma/EM_S3.png",
+          "desc": "S#C2. 청문회 대기실 복도 (1)",
           "lead": 0,
           "right": false,
           "profile": null,
@@ -2141,47 +2925,45 @@
               "text": "맞은편에서 유족과 피자 가게 사장이 초췌한 몰골로 다가온다.",
               "kind": "nar",
               "ms": 0
-            },
+            }
+          ]
+        },
+        {
+          "id": "C-S2b",
+          "src": "media/common/burgandy wall.png",
+          "desc": "S#C2 (2) [Figma: 이미지 자리 = burgundy wall]",
+          "lead": 0,
+          "right": false,
+          "profile": null,
+          "lines": [
             {
               "who": "유족",
-              "text": "“안전한 로봇이라면서요! 왜 우리 아버지가 돌아가셔야 했습니까!”",
+              "text": "안전한 로봇이라면서요! 왜 우리 아버지가 돌아가셔야 했습니까!",
               "kind": "",
               "ms": 0
             },
             {
-              "who": "유족",
-              "text": "“그런 돈으로 저를 매수할 수 있을 것 같았습니까!”",
+              "who": "피자 가게 사장",
+              "text": "대표님, 제발 살려주십시오... 저는 대표님 회사의 로봇을 믿고 배달을 시켰어요!",
               "kind": "",
-              "ms": 0,
-              "when": {
-                "c1": [
-                  0
-                ]
-              }
+              "ms": 0
             },
             {
               "who": "피자 가게 사장",
-              "text": "“대표님, 제발 살려주십시오... 저는 대표님 회사의 로봇을 믿고 배달을 시켰어요!”",
+              "text": "그런데 저한테 살인자 누명을 씌우시면 저는 어떻게 합니까!",
               "kind": "",
-              "ms": 0,
-              "when": {
-                "c1": [
-                  0,
-                  1
-                ]
-              }
-            },
-            {
-              "who": "피자 가게 사장",
-              "text": "“그런데 저한테 살인자 누명을 씌우시면 저는 어떻게 합니까!”",
-              "kind": "",
-              "ms": 0,
-              "when": {
-                "c1": [
-                  1
-                ]
-              }
-            },
+              "ms": 0
+            }
+          ]
+        },
+        {
+          "id": "C-S2c",
+          "src": "media/common/burgandy wall.png",
+          "desc": "S#C2 (3) [Figma: 이미지 자리 = burgundy wall]",
+          "lead": 0,
+          "right": false,
+          "profile": null,
+          "lines": [
             {
               "who": "",
               "text": "엠마는 입술을 깨물며 고개를 푹 숙였다.",
@@ -2190,33 +2972,22 @@
             },
             {
               "who": "엠마",
-              "text": "“두 분의 절망과 고통을 모르는 바가 아닙니다... 저로서도 참담합니다.”",
+              "text": "두 분의 절망과 고통을 모르는 바가 아닙니다... 저로서도 참담합니다.",
               "kind": "",
-              "ms": 0,
-              "when": {
-                "c1": [
-                  0,
-                  1
-                ]
-              }
+              "ms": 0
             },
             {
               "who": "엠마",
-              "text": "“... 정말 죄송합니다.”",
+              "text": "... 정말 죄송합니다.",
               "kind": "",
-              "ms": 0,
-              "when": {
-                "c1": [
-                  2
-                ]
-              }
+              "ms": 0
             }
           ]
         },
         {
-          "id": "C-S2",
-          "src": "media/EM_S4.png",
-          "desc": "S#C2. 사고 현장 추모 공간 - 크로스 씬 - 밤.",
+          "id": "C-S2d",
+          "src": "media/emma/EM_S4.png",
+          "desc": "S#C2 (4) [Figma: 봉투 작게 수정본 이미지 자리]",
           "lead": 0,
           "right": false,
           "profile": null,
@@ -2232,10 +3003,20 @@
                 "name": "서류 봉투",
                 "desc": "청문회 직전, 길티 바이 디폴트가 엠마에게 건넨 서류.\n델리-04의 유죄 선고와 폐기에 동의하라는 요구가 담겨 있다."
               }
-            },
+            }
+          ]
+        },
+        {
+          "id": "C-S2e",
+          "src": "media/emma/EM_S4.png",
+          "desc": "S#C2 (5)",
+          "lead": 0,
+          "right": false,
+          "profile": null,
+          "lines": [
             {
               "who": "길티 바이 디폴트",
-              "text": "“대표님, 고개를 드십시오.",
+              "text": "대표님, 고개를 드십시오.",
               "kind": "",
               "ms": 0
             },
@@ -2244,7 +3025,17 @@
               "text": "여기 있는 누구의 죄도 아닙니다. 오직 현장에서 행동한 AI의 잘못입니다!",
               "kind": "",
               "ms": 0
-            },
+            }
+          ]
+        },
+        {
+          "id": "C-S2f",
+          "src": "media/emma/EM_S4.png",
+          "desc": "S#C2 (6) [Figma: EM_S4.png 1 수정본 이미지 자리]",
+          "lead": 0,
+          "right": false,
+          "profile": null,
+          "lines": [
             {
               "who": "길티 바이 디폴트",
               "text": "청문회에서 이것이 AI 개체의 독자적 일탈이라고 인정하고, 델리-04의 유죄 선고 및 영구 폐기에 동의하십시오.",
@@ -2253,7 +3044,7 @@
             },
             {
               "who": "길티 바이 디폴트",
-              "text": "그럼 당신 회사도, 저 힘없는 점주도 살 수 있습니다.”",
+              "text": "그럼 당신 회사도, 저 힘없는 점주도 살 수 있습니다.",
               "kind": "",
               "ms": 0
             }
@@ -2300,7 +3091,7 @@
           "id": "C-1",
           "name": "고철 위의 면죄부",
           "rule": "조합: C1-1/2 + C2-1",
-          "src": "media/SY_E2.png",
+          "src": "media/seoyeon/SY_E2.png",
           "desc": "엔딩 C-1 · 통제된 디스토피아 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -2320,7 +3111,7 @@
             },
             {
               "who": "",
-              "text": "\"우리는 기계에게 죄를 뒤집어씌우고 완벽한 면죄부를 얻었다. \n이것은 인간 무책임의 완성이다.\"",
+              "text": "우리는 기계에게 죄를 뒤집어씌우고 완벽한 면죄부를 얻었다. \n이것은 인간 무책임의 완성이다.",
               "kind": "hook",
               "ms": 0
             }
@@ -2330,7 +3121,7 @@
           "id": "C-2",
           "name": "무결점의 성채",
           "rule": "조합: C1-1/2/3 + C2-2",
-          "src": "media/EM_E2.png",
+          "src": "media/emma/EM_E2.png",
           "desc": "엔딩 C-2 · 멈춰버린 도시 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -2338,7 +3129,7 @@
           "lines": [
             {
               "who": "",
-              "text": "초기 투명한 공개로 주가 폭락을 겪었으나 \n청문회에서 AI 개체 처벌 프레임을 완벽히 활용하여 기술적 성채를 재건한다.",
+              "text": "초기 투명한 공개로 주가 폭락을 겪었으나 청문회에서 AI 개체 처벌 프레임을 완벽히 활용하여 기술적 성채를 재건한다.",
               "kind": "nar",
               "ms": 0
             },
@@ -2354,7 +3145,7 @@
           "id": "C-3",
           "name": "폐허 위의 양심",
           "rule": "조합: C1-1/2 + C2-3",
-          "src": "media/EM_E3.png",
+          "src": "media/emma/EM_E3.png",
           "desc": "엔딩 C-3 · 책임의 실종 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -2374,7 +3165,7 @@
             },
             {
               "who": "",
-              "text": "\"회사는 잃었지만, 인간으로서의 최소한의 양심은 버리지 않았다.\"",
+              "text": "회사는 잃었지만, 인간으로서의 최소한의 양심은 버리지 않았다.",
               "kind": "hook",
               "ms": 0
             }
@@ -2384,7 +3175,7 @@
           "id": "C-4",
           "name": "부메랑이 된 소견서",
           "rule": "조합: C1-3 + C2-1",
-          "src": "media/EM_E4.png",
+          "src": "media/emma/EM_E4.png",
           "desc": "엔딩 C-4 · 흔들리는 키잡이 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -2408,7 +3199,7 @@
           "id": "True Ending",
           "name": "비용으로 정산된 비극",
           "rule": "조합: C1-3 + C2-3",
-          "src": "media/EM_E5.png",
+          "src": "media/emma/EM_E5.png",
           "desc": "엔딩 C-5 · 영수증만 남은 국가 (이미지 자리)",
           "lead": 0,
           "right": false,
@@ -2434,7 +3225,7 @@
             },
             {
               "who": "",
-              "text": "“나는 이 회사를 지켜낸 것이 맞을까?”",
+              "text": "나는 이 회사를 지켜낸 것이 맞을까?",
               "kind": "hook",
               "ms": 0
             }
@@ -2460,7 +3251,7 @@
       "길티 바이 디폴트는 AI 참사에 맞서 “AI 개체 자체에 법적 책임을 묻고 처벌해야 한다”고 \n주장하는 시민·법학자 연대 운동이다."
     ],
     "min": 2000,
-    "img": "media/loading1.png",
+    "img": "media/common/loading1.png",
     "title": "2035년"
   }
 }

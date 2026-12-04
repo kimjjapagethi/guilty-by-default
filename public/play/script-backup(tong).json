@@ -57,7 +57,7 @@
    "intro": [
     {
      "id": "A-S1",
-     "src": "media/SY_S1.png",
+     "src": "media/seoyeon/SY_S1.png",
      "desc": "S#A1. 서연의 자취방 - 사고 2시간 전 - 저녁",
      "lead": 500,
      "right": false,
@@ -85,7 +85,7 @@
     },
     {
      "id": "A-S2",
-     "src": "media/burgandy wall.png",
+     "src": "media/common/burgandy wall.png",
      "desc": "S#A2. 끼익 쾅 (소리?)",
      "lead": 0,
      "right": false,
@@ -101,7 +101,7 @@
     },
     {
      "id": "A-S3",
-     "src": "media/SY_S2.png",
+     "src": "media/seoyeon/SY_S2.png",
      "desc": "",
      "lead": 0,
      "right": false,
@@ -186,7 +186,7 @@
     [
      {
       "id": "A-R1",
-      "src": "media/SY_C1-1.png",
+      "src": "media/seoyeon/SY_C1-1.png",
       "desc": "1차 선택 직후 단기 파장 — 합의서에 서명한 뒤",
       "lead": 0,
       "right": false,
@@ -210,7 +210,7 @@
     [
      {
       "id": "A-R2",
-      "src": "media/SY_C1-2.png",
+      "src": "media/seoyeon/SY_C1-2.png",
       "desc": "1차 선택 직후 단기 파장 — 합의서를 찢은 뒤",
       "lead": 0,
       "right": false,
@@ -234,7 +234,7 @@
     [
      {
       "id": "A-R3",
-      "src": "media/SY_C1-3.png",
+      "src": "media/seoyeon/SY_C1-3.png",
       "desc": "1차 선택 직후 단기 파장 — 사장을 고발한 뒤",
       "lead": 0,
       "right": false,
@@ -259,7 +259,7 @@
    "mid": [
     {
      "id": "A-S3a",
-     "src": "media/SY_S3.png",
+     "src": "media/seoyeon/SY_S3.png",
      "desc": "S#A3. 법원 앞 계단 & 국회 청문회 대기실 - 크로스 씬 - 낮",
      "lead": 0,
      "right": false,
@@ -315,7 +315,7 @@
     },
     {
      "id": "A-S3b",
-     "src": "media/SY_S4.png",
+     "src": "media/seoyeon/SY_S4.png",
      "desc": "S#A3 (이어서). 길티 바이 디폴트 대변인이 두 사람 사이로 걸어 들어온다. 대변인 이름표 아래 [길티 바이 디폴트] 툴팁이 뜬다.",
      "lead": 0,
      "right": false,
@@ -466,7 +466,7 @@
      "id": "A-2",
      "name": "분풀이의 단두대",
      "rule": "조합: A1-1/2/3 + A2-1",
-     "src": "media/SY_E2.png",
+     "src": "media/seoyeon/SY_E2.png",
      "desc": "엔딩 A-2 · 분풀이의 단두대 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -502,7 +502,7 @@
      "id": "A-3",
      "name": "모순된 법정",
      "rule": "조합: A1-1 + A2-2",
-     "src": "media/SY_E3.png",
+     "src": "media/seoyeon/SY_E3.png",
      "desc": "엔딩 A-3 · 모순된 법정 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -526,7 +526,7 @@
      "id": "A-4",
      "name": "끝나지 않는 바위 치기",
      "rule": "조합: A1-2 + A2-2",
-     "src": "media/SY_E4.png",
+     "src": "media/seoyeon/SY_E4.png",
      "desc": "엔딩 A-4 · 끝나지 않는 바위 치기 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -550,7 +550,7 @@
      "id": "A-5",
      "name": "희생양과 진짜 범인",
      "rule": "조합: A1-3 + A2-2",
-     "src": "media/SY_E5.png",
+     "src": "media/seoyeon/SY_E5.png",
      "desc": "엔딩 A-5 · 희생양과 진짜 범인 (이미지 자리)",
      "lead": 0,
      "right": false,
@@ -588,7 +588,7 @@
    "intro": [
     {
      "id": "B-S1",
-     "src": "media/RU_S1.png",
+     "src": "media/russo/RU_S1.png",
      "desc": "S#B1. 동네 상가 ‘루소 피자’ 주방 - 사고 직전 - 밤",
      "lead": 0,
      "right": false,
@@ -622,7 +622,7 @@
     },
     {
      "id": "B-S2",
-     "src": "media/RU_S2.png",
+     "src": "media/russo/RU_S2.png",
      "desc": "S#B2. 피자 가게 주방 - 1시간 뒤 - 밤",
      "lead": 0,
      "right": false,
@@ -701,7 +701,7 @@
     [
      {
       "id": "B-R1",
-      "src": "media/RU_C1-1.png",
+      "src": "media/russo/RU_C1-1.png",
       "desc": "1차 선택 직후 단기 파장 — 로그를 공개한 뒤",
       "lead": 0,
       "right": false,
@@ -719,7 +719,7 @@
     [
      {
       "id": "B-R2",
-      "src": "media/RU_C1-2.png",
+      "src": "media/russo/RU_C1-2.png",
       "desc": "1차 선택 직후 단기 파장 — 유족에게 사죄한 뒤",
       "lead": 0,
       "right": false,
@@ -737,7 +737,7 @@
     [
      {
       "id": "B-R3",
-      "src": "media/RU_C1-3.png",
+      "src": "media/russo/RU_C1-3.png",
       "desc": "1차 선택 직후 단기 파장 — 셔터를 내린 뒤",
       "lead": 0,
       "right": false,
@@ -808,7 +808,7 @@
     },
     {
      "id": "B-S3a",
-     "src": "media/RU_S3.png",
+     "src": "media/russo/RU_S3.png",
      "desc": "S#B3. 법원 앞 계단 & 어두운 피자 가게 - 크로스 씬 - 낮/밤. 대변인 이름표 아래 [길티 바이 디폴트] 툴팁이 뜬다.",
      "lead": 0,
      "right": false,
