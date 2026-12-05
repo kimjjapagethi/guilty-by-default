@@ -924,7 +924,7 @@
     return VOL.ms ? 0 : Math.min(1, VOL.s * SFX_K);
   } /* sound effects */
   var BGM_GAIN = { sy_theme: 1.68, em_theme: 0.81, ru_theme: 0.57, true_ending: 0.48, title_bgm: 1.02 };
-  var BGM_K = 0.3,
+  var BGM_K = 0.4,
     SFX_K = 1.25; /* BGM plays at 30% of the settings volume; SFX at 1.25x (max 1) */
   function applyVol() {
     if (AU.bgm) AU.bgm.volume = Math.min(1, gain() * BGM_K * (AU.bgm.__k || 1));
@@ -4820,7 +4820,7 @@
         autoMs = Math.max(300, Math.round((+VX(ln, "vTo") - (SEG.a.currentTime > 0 ? SEG.a.currentTime : LSTART - 0.35)) * 1000)); /* advance when the narration reaches this line's end time */
       else if (!SEG && SEGSRC && +VX(ln, "vTo") > 0 && autoMs > 0)
         autoMs = Math.max(300, Math.round((+VX(ln, "vTo") - LSTART) * 1000)); /* no audio object (fast-forward / muted): keep the same pacing */
-      if (ln.fx === "bell") autoMs = bellMs + 2300; /* wait for the doorbell to ring out before the next cut */
+      if (ln.fx === "bell" && ln.sfx !== "doorbell") autoMs = bellMs + 2300; /* wait for the doorbell to ring out before the next cut */
       LAT = SEG && SEG.a.currentTime > 0 ? SEG.a.currentTime : LSTART;
       LT0 = performance.now();
       LHOLD = true;
