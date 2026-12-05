@@ -2045,6 +2045,47 @@
     d.classList.add("in");
     smsPing();
   }
+  function boom() {
+    /* true-ending title: a deep, slow "kuuung" generated in code (sub-bass drop + a low rumble that fades out) */
+    var g0 = sfxVol();
+    if (!g0) return;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      AU.ctx = AU.ctx || new C();
+      var c = AU.ctx,
+        t = c.currentTime + 0.05;
+      if (c.state === "suspended") c.resume();
+      var o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(72, t);
+      o.frequency.exponentialRampToValueAtTime(32, t + 1.7);
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.85 * g0, t + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(t);
+      o.stop(t + 2.9);
+      var L = Math.floor(c.sampleRate * 2.6),
+        b = c.createBuffer(1, L, c.sampleRate),
+        d = b.getChannelData(0);
+      for (var i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 2.2);
+      var n = c.createBufferSource();
+      n.buffer = b;
+      var lp = c.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(260, t);
+      lp.frequency.exponentialRampToValueAtTime(70, t + 2.2);
+      var ng = c.createGain();
+      ng.gain.value = 0.5 * g0;
+      n.connect(lp);
+      lp.connect(ng);
+      ng.connect(c.destination);
+      n.start(t);
+    } catch (e) {}
+  }
   function thud() {
     var g0 = sfxVol();
     if (!g0) return;
@@ -3700,7 +3741,7 @@
             d.style.left = r0[0] + SL[0] + "px"; /* slides by left (not transform), exactly like the cropping neighbour, so the gap between them stays constant */
             d._lockL = r0[0];
           } else d.style.transform = "translate(" + SL[0] + "px," + SL[1] + "px)";
-          if (f === "f" && !p.drop) d.style.opacity = 0;
+          if (f === "f" && !p.drop && !p.nofade) d.style.opacity = 0; /* nofade: appears at once (so it replaces the same picture shown behind it without a flash) */
           layer.appendChild(d);
           PG.map[p.id] = d;
           img(d, p, false);
@@ -4046,6 +4087,7 @@
         setTimeout(function () {
           ui("ending", "");
         }, 200); /* the true ending has no entrance sound (only its theme music) */
+      if (o.mark.tru) boom();
       var mk = el(
         "div",
         "endmark intro" + (o.mark.tru ? " tru" : ""),
@@ -4077,6 +4119,7 @@
       );
       mk.remove();
       if (my !== run) return;
+      if (!lines.length) return; /* a title-card-only cut (multi-cut true ending): go straight on to the next cut */
     }
     if (WARM !== S.ci) {
       WARM = S.ci;
@@ -5125,6 +5168,78 @@
     poke(); /* the opening is over: the 90 s idle count starts from here */
   }
 
+  async function cutsSeq(c, e, my) {
+    /* An ending played like the opening: e.cuts = comic cuts (panels / caption boxes), automatic advance, holding the screen fast-forwards.
+       The first cut carries the ending title card (mark). Narration audio can be attached later with lines[].voice / vTo, exactly as in the opening. */
+    var ep = EPOCH;
+    var arr = e.cuts;
+    var markCut = { id: e.cuts[0].id + "-title", src: e.cuts[0].src, desc: e.cuts[0].desc, scene: "turn", lines: [], mark: { id: endLabel(c, e), name: e.name, tru: isTrue(e) } };
+    arr
+      .reduce(function (a, x) {
+        if (x) {
+          a.push(x.src);
+          (x.panels || []).forEach(function (p) {
+            if (p && p.src) a.push(p.src);
+          });
+        }
+        return a;
+      }, [])
+      .filter(function (u, i, q) {
+        return u && q.indexOf(u) === i;
+      })
+      .reduce(function (p, u) {
+        return p.then(function () {
+          return pre(u);
+        });
+      }, Promise.resolve());
+    segStop();
+    SEGSRC = null;
+    SEGPREV = 0;
+    arr.forEach(function (cu) {
+      [cu.voice]
+        .concat(
+          (cu.lines || []).map(function (l) {
+            return l.voice;
+          }),
+        )
+        .forEach(function (u) {
+          if (!u || SEGDUR[u] !== undefined) return;
+          SEGDUR[u] = 0;
+          try {
+            var t = new Audio();
+            t.preload = "metadata";
+            t.addEventListener("loadedmetadata", function () {
+              SEGDUR[u] = t.duration || 0;
+            });
+            t.src = u;
+          } catch (er2) {}
+        });
+    });
+    SKIP = false;
+    CANBACK = false;
+    await G(runArr([markCut], 0, my), ep); /* ending title over the dimmed picture (normal ending look) */
+    if (my !== run) return;
+    root.setAttribute("data-op", "1");
+    var nx2 = document.querySelector("#prevbtn .nx2"),
+      nx2t = nx2 && nx2.firstChild;
+    if (nx2t && nx2t.nodeType === 3) nx2t.nodeValue = "꾹 눌러 빨리 감기";
+    await G(runArr(arr, 0, my), ep);
+    if (SEG && SEG.a && !SEG.a.paused && !SEG.a.ended) {
+      var remS = (SEG.a.duration || 0) - SEG.a.currentTime;
+      if (remS > 0 && remS < 4) await G(new Promise(function (r) { setTimeout(r, remS * 1000 + 200); }), ep);
+    }
+    segStop();
+    SEGSRC = null;
+    if (nx2t && nx2t.nodeType === 3) nx2t.nodeValue = "화면을 눌러 다음";
+    if (nx2) {
+      nx2.classList.remove("ff");
+      nx2.querySelectorAll("i.x").forEach(function (n) {
+        n.remove();
+      });
+    }
+    root.removeAttribute("data-op");
+  }
+
   async function selectScreen(intro) {
     var ep = EPOCH;
     root.removeAttribute("data-nolog");
@@ -5463,6 +5578,9 @@
     CANBACK = false;
     LI = 0;
     var er;
+    if (e.cuts && e.cuts.length) {
+      await G(cutsSeq(c, e, my), ep); /* true ending: opening-style multi-cut sequence (panels + caption boxes, advances by itself, hold to fast-forward) */
+    } else
     do {
       er = await G(
         cut(

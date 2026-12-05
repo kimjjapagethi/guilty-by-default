@@ -27,6 +27,17 @@ plays = plays.filter(function (p) { return ENDS.indexOf(p.ending) >= 0; }); /* �
 var seen = {}; plays.forEach(function (p) { seen[p.sid] = 1; });
 
 function int(v, max) { v = +v; return v === Math.floor(v) && v >= 0 && v < max ? v : null; }
+/* 구글 시트로 한 판 기록 보내기 (Apps Script 웹 앱). URL은 환경변수 SHEET_URL 또는 data/sheet-url.txt(깃에 안 올라가는 폴더)에서 읽는다. 없으면 아무것도 안 함. 실패해도 게임에는 영향 없음 */
+var SHEET_URL = (process.env.SHEET_URL || '').trim();
+if (!SHEET_URL) { try { SHEET_URL = fs.readFileSync(path.join(__dirname, 'data', 'sheet-url.txt'), 'utf8').trim(); } catch (e) {} }
+function sheetPush(p) {
+  if (!SHEET_URL || typeof fetch !== 'function') return;
+  try {
+    fetch(SHEET_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p), redirect: 'follow' })
+      .then(function (r) { if (!r.ok) console.error('sheet push failed', r.status); })
+      .catch(function (e) { console.error('sheet push error', e.message); });
+  } catch (e) { console.error('sheet push error', e.message); }
+}
 function clean(b) { /* 한 판: 인물(ch 0~2) / 선택1(c1 0~2) / 선택2(c2 0~2) / 엔딩(그 인물의 5개 중 하나) */
   if (!b || typeof b !== 'object') return null;
   var ch = int(b.ch, 3), c1 = int(b.c1, 3), c2 = int(b.c2, 3), ei = ENDS.indexOf(b.ending);
@@ -100,6 +111,7 @@ http.createServer(function (req, res) {
       try { fs.appendFileSync(LOG, JSON.stringify(p) + '\n'); } catch (e) { console.error('write failed', e.message); }
       json(res, 200, { ok: true });
       broadcast({ type: 'play', ending: p.ending, ch: p.ch, test: p.test, stats: stats() });
+      sheetPush(p);
     });
   }
   if (u.pathname === '/api/script' && req.method === 'POST') { /* 스크립트 편집기(editor.html) 저장 — 공개(web) 모드에서는 막는다 */
