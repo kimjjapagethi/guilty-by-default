@@ -1284,8 +1284,8 @@
           am = c.createGain(),
           lfo = c.createOscillator();
         e.gain.setValueAtTime(0.0001, a);
-        e.gain.linearRampToValueAtTime(0.5 * g0, a + 0.03);
-        e.gain.setValueAtTime(0.5 * g0, a + 0.4);
+        e.gain.linearRampToValueAtTime(0.18 * g0, a + 0.03);
+        e.gain.setValueAtTime(0.18 * g0, a + 0.4);
         e.gain.linearRampToValueAtTime(0.0001, a + 0.46);
         am.gain.value = 0.55;
         lfo.type = "square";
@@ -1311,12 +1311,57 @@
   }
   /* ---- Story sound effects (a line's "sfx": "<name>", optional "sfxDelay": ms). Synthesized with Web Audio; if media/sfx/<name>.mp3 exists it is used instead. Every effect is cut off when the next log (line / cut) starts. ---- */
   var SFXN = null,
+    SFXREAL = {
+      old_man_fall: 1, doorbell: 1, phone_vibrate: 1, seoyeon_crying: 1, russo_sobbing: 1, agent_footsteps: 1, paper_tear: 1,
+      delivery_alarm: 1, phone_ring: 1, tv_static: 1, press_scene: 1, shop_bell: 1, camera_shutter: 1, russo_sigh: 1,
+      meeting_room: 1, emma_footsteps: 1, emma_sigh: 1, knock: 1, desk_slam: 1, crowd_whisper: 1
+    } /* real recordings: media/audio/sfx_<name>.mp3 (the synthesized recipes below are only the fallback for names not listed here) */,
+    SFXDB = {
+      agent_footsteps: 5.8, camera_shutter: -3.2, crowd_whisper: 12.3, delivery_alarm: -11.8, desk_slam: -6.3, doorbell: -10.8,
+      emma_footsteps: 1.6, emma_sigh: 3.1, knock: 1.4, meeting_room: 8.6, old_man_fall: -7, paper_tear: -5, phone_ring: -20.3,
+      phone_vibrate: -30, press_scene: 6.2, russo_sigh: 6.3, russo_sobbing: -4, seoyeon_crying: -4.8, shop_bell: -7.5, tv_static: 4.3
+    } /* dB trim per recording so every effect sits just above the music (measured loudness: LUFS of each file vs the BGM at the default 70% / 70%) */,
+    SFXRAMP = { phone_ring: 0.06, phone_vibrate: 0.06, delivery_alarm: 0.06, doorbell: 0.05, desk_slam: 0.04, shop_bell: 0.05 },
+    SFXBLOCK = null,
     SFXFILES = {},
     SFXNB = null;
+  /* audio unlock: after a reload (language switch) the page has had no click yet, so the browser keeps Web Audio suspended and blocks Audio.play() */
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+    document.addEventListener(
+      ev,
+      function () {
+        try {
+          if (AU.ctx && AU.ctx.state === "suspended") AU.ctx.resume();
+          var b = SFXBLOCK;
+          SFXBLOCK = null;
+          if (b && (SFXN === b.N || b.N.kept)) b.a.play().catch(function () {});
+        } catch (e) {}
+      },
+      true,
+    );
+  });
+  var SFXKEPT = [];
+  function sfxStopAll() {
+    /* hard stop: also ends effects flagged sfxKeep (used when the whole story is reset) */
+    sfxStop();
+    SFXKEPT.splice(0).forEach(function (n) {
+      n.timers.forEach(clearTimeout);
+      try {
+        if (n.aud) n.aud.pause();
+      } catch (e) {}
+    });
+  }
   function sfxStop() {
     var n = SFXN;
     SFXN = null;
     if (!n) return;
+    if (n.keep) {
+      /* sfxKeep: this effect is allowed to play to its end even when the player skips ahead; it is just detached from the "current effect" slot */
+      n.kept = true;
+      SFXKEPT.push(n);
+      phoneStop();
+      return;
+    }
     n.timers.forEach(clearTimeout);
     try {
       if (n.aud) {
@@ -1336,6 +1381,44 @@
     } catch (e) {}
     phoneStop();
   }
+  /* opening the settings freezes the sound effects too (recorded ones are paused, synthesized ones are silenced by suspending the audio context) and closing resumes them from the same spot */
+  var SFXCTXSUSP = false;
+  function sfxPause(on) {
+    try {
+      var list = SFXKEPT.concat(SFXN ? [SFXN] : []);
+      if (on) {
+        list.forEach(function (n) {
+          if (n.aud && !n.aud.paused && !n.aud.ended) {
+            n.aud.pause();
+            n.__sp = true;
+          }
+        });
+        if (AU.ctx && AU.ctx.state === "running") {
+          SFXCTXSUSP = true;
+          AU.ctx.suspend().catch(function () {});
+        }
+      } else {
+        if (SFXCTXSUSP && AU.ctx) {
+          SFXCTXSUSP = false;
+          AU.ctx.resume().catch(function () {});
+        }
+        list.forEach(function (n) {
+          if (n.__sp) {
+            n.__sp = false;
+            if (n.aud && !n.aud.ended) n.aud.play().catch(function () {});
+          }
+        });
+      }
+      SFXKEPT = SFXKEPT.filter(function (n) {
+        return !(n.aud && n.aud.ended);
+      });
+    } catch (e) {}
+  }
+  var _gbdPause0 = window.__gbdPause;
+  window.__gbdPause = function (on) {
+    _gbdPause0(on);
+    sfxPause(!!on);
+  };
   var SFXS = {
     paper_tear: function (K) {
       /* ripping paper: a run of fast, bright noise crackles that swells and fades */
@@ -1375,14 +1458,10 @@
       K.bell(K.t + 0.15, 1568, 0.55, 1.1);
     },
     paper_flutter: function (K) {
-      /* a newspaper being flipped open: an airy swoosh and a few soft flaps */
+      /* a newspaper being flicked open: ONE airy swoosh and a single soft flap (it used to be a swoosh plus four flaps, which sounded like it played twice) */
       var t = K.t + 0.02;
-      K.noiseEnv(t, 0.45, 1800, "bandpass", 0.28, 0.6);
-      [0.12, 0.27, 0.41, 0.56].forEach(function (d, i) {
-        K.burst(t + d, 0.09, 1300 + i * 250, 0.7, 0.55 - i * 0.1, "bandpass");
-        K.burst(t + d + 0.02, 0.05, 4200, 0.9, 0.2 - i * 0.03, "bandpass");
-      });
-      K.noiseEnv(t + 0.55, 0.5, 3000, "highpass", 0.1, 0.4);
+      K.noiseEnv(t, 0.4, 1800, "bandpass", 0.26, 0.6);
+      K.burst(t + 0.2, 0.09, 1500, 0.7, 0.45, "bandpass");
     },
     camera_click: function (K) {
       K.burst(K.t + 0.01, 0.02, 2800, 1.5, 0.9, "bandpass");
@@ -1476,20 +1555,49 @@
       doorbell();
     },
   };
-  function sfxStart(name, delay) {
-    if (!SFXS[name] || window.__gbdFF || root.hasAttribute("data-paused")) return;
+  function sfxStart(name, delay, keep) {
+    if ((!SFXS[name] && !SFXREAL[name]) || window.__gbdFF || root.hasAttribute("data-paused")) return;
     var g0 = sfxVol();
     if (!g0) return;
     sfxStop();
-    var N = { out: null, srcs: [], timers: [], aud: null };
+    var N = { out: null, srcs: [], timers: [], aud: null, keep: !!keep };
     SFXN = N;
     var go = function () {
-      if (SFXN !== N) return;
-      if (SFXFILES[name]) {
+      if (SFXN !== N && !N.kept) return;
+      if (SFXREAL[name]) {
         try {
-          var a = new Audio("media/sfx/" + name + ".mp3");
-          a.volume = Math.min(1, g0);
-          a.play().catch(function () {});
+          var a = new Audio("media/audio/sfx_" + name + ".mp3");
+          var lin = Math.pow(10, ((SFXDB[name] || 0) - 4) / 20) /* -4 dB on every recorded effect (overall a bit quieter) */,
+            routed = false;
+          /* per-effect loudness trim (SFXDB, dB) + a soft limiter, through Web Audio; a short fade-in keeps sudden sounds from hitting at full force */
+          try {
+            var C0 = window.AudioContext || window.webkitAudioContext;
+            if (C0) {
+              AU.ctx = AU.ctx || new C0();
+              var c0 = AU.ctx;
+              if (c0.state === "suspended") c0.resume().catch(function () {});
+              var ms = c0.createMediaElementSource(a),
+                gn = c0.createGain(),
+                cp = c0.createDynamicsCompressor();
+              cp.threshold.value = -14;
+              cp.knee.value = 12;
+              cp.ratio.value = 6;
+              cp.attack.value = 0.003;
+              cp.release.value = 0.2;
+              gn.gain.setValueAtTime(0, c0.currentTime);
+              gn.gain.linearRampToValueAtTime(lin, c0.currentTime + (SFXRAMP[name] || 0.02));
+              ms.connect(gn);
+              gn.connect(cp);
+              cp.connect(c0.destination);
+              routed = true;
+            }
+          } catch (e0) {}
+          a.volume = routed ? Math.min(1, g0) : Math.min(1, g0 * Math.min(1, lin));
+          var pr = a.play();
+          if (pr && pr.catch)
+            pr.catch(function () {
+              SFXBLOCK = { a: a, N: N }; /* the browser blocked it (no click yet, e.g. right after a language reload): retry on the first click while it is still the current effect */
+            });
           N.aud = a;
         } catch (e) {}
         return;
@@ -1675,7 +1783,7 @@
   }
   try {
     Object.keys(SFXS).forEach(function (n) {
-      if (n === "doorbell") return;
+      if (SFXREAL[n]) return;
       fetch("media/sfx/" + n + ".mp3", { method: "HEAD" })
         .then(function (r) {
           if (r.ok) SFXFILES[n] = 1;
@@ -1712,7 +1820,7 @@
           o.type = "sine";
           o.frequency.value = n[0] * h[0];
           var a = t + n[1],
-            pk = 0.2 * g0 * h[1];
+            pk = 0.08 * g0 * h[1];
           e.gain.setValueAtTime(0.0001, a);
           e.gain.linearRampToValueAtTime(pk, a + 0.006);
           e.gain.exponentialRampToValueAtTime(0.0001, a + n[2]);
@@ -2312,14 +2420,16 @@
     LFX = "",
     SEGDUR = {};
   window.__gbdFF = false;
+  var LVTO = 0,
+    LHOLD = false,
+    FFPEND = false;
   window.__gbdFFBegin = function () {
+    FFPEND = false;
     segStop();
     clearTimeout(BELLT);
   };
-  window.__gbdFFEnd = function () {
-    if (root.getAttribute("data-op") !== "1" || !SEGSRC || sfxVol() === 0) return;
-    var at = LAT + (performance.now() - LT0) / 1000,
-      src = SEGSRC;
+  function ffResume(at) {
+    var src = SEGSRC;
     try {
       segStop();
       var a = new Audio(src);
@@ -2340,6 +2450,19 @@
         BELLT = setTimeout(doorbell, Math.max(0, ((SEGDUR[src] || 0) - at) * 1000) + 500);
       }
     } catch (e) {}
+  }
+  window.__gbdFFEnd = function () {
+    if (root.getAttribute("data-op") !== "1" || !SEGSRC || sfxVol() === 0) return;
+    var at = LAT + (performance.now() - LT0) / 1000;
+    /* released between two lines (the screen is changing): the current line's time is already over, so wait and start from the NEXT line's start instead of replaying the old line's tail */
+    if (!LHOLD || (LVTO > 0 && at > LVTO - 0.05)) {
+      FFPEND = true;
+      return;
+    }
+    ffResume(at);
+  };
+  window.__gbdFFResumeNow = function (at) {
+    ffResume(at);
   };
   var OP_VOICE_ALL = true; /* true: the new OP narration (media/voice/en) is used in Korean mode too; false: Korean mode goes back to the old op_1~3.mp3 */
   function VX(x, k) {
@@ -2855,6 +2978,7 @@
       return;
     }
     EPOCH++;
+    sfxStopAll(); /* a kept effect (sfxKeep) must not outlive the story */
     SELLOADED = false; /* the loading screen runs again after Back to start */
     SEEN = false;
     SKIPHINT = false; /* Back to start: does not reload the page, only resets state (so fullscreen is not dropped). Every character appears in the choices again */
@@ -4385,6 +4509,14 @@
           }
         });
       } /* comic style: the previous line's speech bubble stays; it is removed only when going back */
+      var sfxEarly = false;
+      if (ln.sfxFirst) {
+        /* sfxFirst: the sound (and vibration) plays first with NO subtitle on screen (the previous one was removed above); the text comes up after ln.delay ms or on a click */
+        sfxEarly = true;
+        sfxStop();
+        if (ln.sfx) sfxStart(ln.sfx, +VX(ln, "sfxDelay") || 0, !!ln.sfxKeep);
+        if (ln.fx === "vib") vib();
+      }
       if (+ln.delay > 0 && (await G(hold(+ln.delay, false), ep)) === "back") {
         if (i > 0) {
           i -= 2;
@@ -4577,9 +4709,14 @@
             : SEGSRC && SEGDUR[SEGSRC] > 0
               ? Math.max(0, (SEGDUR[SEGSRC] - LSTART) * 1000) + 500
               : 0; /* while fast-forwarding there is no audio object: use the file length measured at the start of the opening */
-        BELLT = setTimeout(doorbell, bellMs);
+        if (ln.sfx !== "doorbell") BELLT = setTimeout(doorbell, bellMs); /* a recorded doorbell on this line replaces the synthesized one (the wait below stays) */
       }
       if (VX(ln, "voice")) segStart(VX(ln, "voice"), VX(ln, "vk"));
+      LVTO = +VX(ln, "vTo") > 0 ? +VX(ln, "vTo") : 0;
+      if (FFPEND && !window.__gbdFF) {
+        FFPEND = false;
+        if (!SEG && SEGSRC && !ln.vOff) ffResume(LSTART);
+      }
       if (ln.fx === "thud") {
         var doThud = function () {
           thud();
@@ -4589,12 +4726,14 @@
         else doThud();
       }
       if (ln.fx === "ring") {
-        phone();
+        if (!ln.sfx) phone(); /* a recorded ring on this line replaces the synthesized ring */
         if (o.phone) phoneModal();
       } else if (!o.phone) phoneStop(); /* the next line after the ring: the ringing is cut off */
-      sfxStop(); /* the previous log's effect ends when this one starts */
-      if (ln.sfx) sfxStart(ln.sfx, +VX(ln, "sfxDelay") || 0);
-      if (ln.fx === "vib") vib();
+      if (!sfxEarly) {
+        sfxStop(); /* the previous log's effect ends when this one starts */
+        if (ln.sfx) sfxStart(ln.sfx, +VX(ln, "sfxDelay") || 0, !!ln.sfxKeep);
+        if (ln.fx === "vib") vib();
+      }
       if (ln.fx === "ping") smsPing(); /* notification sound only (no banner) */
       var chatN = chatShow(lines, i); /* chat bubbles of this cut so far (stay on screen across the lines that follow) */
       if (ln.fx === "chat") {
@@ -4636,8 +4775,13 @@
             ? "done" /* opening: no typewriter (only lines marked tick:true, the news flash, are typed) */
             : (ln.tick &&
                 ((tx.style.visibility = "hidden") /* the full text must not show while the box is still fading in */,
+                (cap.style.visibility = "hidden") /* ...and neither must the empty box (it is as wide as the full text and used to flash up, vanish, then come back small when typing began) */,
                 await G(new Promise(function (r) { setTimeout(r, 500); }), ep),
-                (tx.style.visibility = "")),
+                (tx.style.visibility = ""),
+                (cap.style.visibility = ""),
+                (cap.style.animation = "none"),
+                void cap.offsetWidth,
+                (cap.style.animation = "")),
               await G(typeText(tx, full, +ln.tms > 0 ? +ln.tms : comic ? (mono ? 38 : 26) : mono ? 52 : 38), ep)); /* tms: ms per character for this line */
       TKOP = false;
       TK.voice = null;
@@ -4679,7 +4823,10 @@
       if (ln.fx === "bell") autoMs = bellMs + 2300; /* wait for the doorbell to ring out before the next cut */
       LAT = SEG && SEG.a.currentTime > 0 ? SEG.a.currentTime : LSTART;
       LT0 = performance.now();
-      if ((await G(o.phone && ln.fx === "ring" ? phoneHold(hit) : hold(autoMs, true), ep)) === "back") {
+      LHOLD = true;
+      var holdRes = await G(o.phone && ln.fx === "ring" ? phoneHold(hit) : hold(autoMs, true), ep);
+      LHOLD = false;
+      if (holdRes === "back") {
         if (i > 0) {
           i -= 2;
           continue;
@@ -5127,11 +5274,26 @@
           );
           box.insertBefore(bd, box.firstChild);
           var bi = bd.querySelector("img");
+          /* the same backdrop is repeated on a fixed layer outside the stage so it fills the whole screen at any aspect ratio (#bdfill in game.css) */
+          var bf = document.getElementById("bdfill");
+          if (!bf) {
+            bf = el("div", "");
+            bf.id = "bdfill";
+            document.body.appendChild(bf);
+          }
+          bf.className = bd.classList.contains("scn") ? "scn" : "";
+          bf.innerHTML = '<img src="' + esc(bsrc) + '" alt="">';
           bi.onerror = function () {
             bi.onerror = null;
             bd.classList.remove("scn");
-            if (CH[i].portrait) bi.src = CH[i].portrait;
-            else bd.remove();
+            bf.className = "";
+            if (CH[i].portrait) {
+              bi.src = CH[i].portrait;
+              bf.innerHTML = '<img src="' + esc(CH[i].portrait) + '" alt="">';
+            } else {
+              bd.remove();
+              bf.innerHTML = "";
+            }
           };
         }
         if (cb)
@@ -5493,21 +5655,23 @@
         return !isTrue(e);
       });
     var trueSeen = !!(trueE && reached[endKey(c, trueE)]);
+    var left = others.filter(function (e) {
+      return !reached[endKey(c, e)];
+    }).length; /* the number shown is the endings of this character NOT yet opened (the one just reached and any seen on earlier runs are not counted) */
     var more =
       "이 캐릭터에는 " +
-      others.length +
+      left +
       "개의 엔딩이 더 있고, True Ending에" +
       (gotTrue || trueSeen ? " 도달했어요." : "는 도달하지 못했어요.");
-    if (gotTrue) more = "True Ending에 도달했어요. 다른 엔딩이 " + others.length + "개 더 있어요.";
+    if (!left) more = "이 캐릭터의 다른 엔딩은 모두 확인했고, True Ending에" + (gotTrue || trueSeen ? " 도달했어요." : "는 도달하지 못했어요.");
+    if (gotTrue) more = left ? "True Ending에 도달했어요. 다른 엔딩이 " + left + "개 더 있어요." : "True Ending에 도달했어요. 다른 엔딩도 모두 확인했어요.";
     if (LANG === "en")
       more = gotTrue
-        ? "You reached the True Ending. There " +
-          (others.length === 1 ? "is 1 more ending" : "are " + others.length + " more endings") +
-          "."
-        : "This character has " +
-          others.length +
-          " more ending" +
-          (others.length === 1 ? "" : "s") +
+        ? "You reached the True Ending. " +
+          (left ? "There " + (left === 1 ? "is 1 more ending" : "are " + left + " more endings") + "." : "You have seen all the other endings too.")
+        : (left
+            ? "This character has " + left + " more ending" + (left === 1 ? "" : "s")
+            : "You have seen all the other endings of this character") +
           (trueSeen ? ", and you reached the True Ending." : ", and you have not reached the True Ending.");
     var tIdx = c.endings.indexOf(trueE);
     var TIPS = {
@@ -5658,6 +5822,7 @@
       if (rs.reached) reached = rs.reached;
       if (rs.ph === "opening") {
         PHASE = "opening";
+        startBgm(); /* the opening music is normally started by the title's Play button; after a language switch (page reload) that screen is skipped, so start it here (if the browser blocks it, the first click / key press starts it) */
         await G(openingSeq(my), ep);
         if (my !== run) return;
         await G(start(), ep);

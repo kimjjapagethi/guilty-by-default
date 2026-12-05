@@ -2167,3 +2167,20 @@ html[lang="ko"] .hsnote p { letter-spacing: .02em; }
 html:has(.itm:not(.out) .itm-dim) #dimfill { opacity: 1; background: rgba(24,12,16,.78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 html:has(.logp) #dimfill { opacity: 1; background: rgba(24,12,16,.82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 html:has(.skh.on) #dimfill { opacity: 1; background: rgba(0,0,0,.62); }
+
+/* headphone notice: text back to a calmer size (it had grown to 44px) */
+.hsnote p { font-size: 26px; }
+.hsnote .hsin { gap: 40px; }
+.hsnote .hsic { width: 160px; }
+.hsnote p { line-height: 1.7; }
+#homebtn svg, [data-scene="title"] #homebtn svg { width: 36px; height: 36px; }
+
+/* character-select backdrop (the chosen character's scene, blurred and darkened) fills the whole viewport, letterbox included */
+#bdfill { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; overflow: hidden; transition: opacity 1.4s ease; }
+#bdfill img { width: 100%; height: 100%; object-fit: cover; display: block; filter: blur(40px) brightness(.4) saturate(.9); transform: scale(1.25); }
+#bdfill.scn img { filter: blur(16px) brightness(.3) saturate(.65); transform: scale(1.1); }
+html:has(.sel.cs.solo) #bdfill { opacity: .5; transition: opacity 1.4s ease .7s; }
+html:has(#bdfill img) .cs-bd { display: none; }
+.sel.cs { background: transparent; } /* the burgundy ground is #back.pmode (fixed, full screen); the backdrop layer #bdfill shows through the stage */
+html[lang="ko"] .hsnote p { letter-spacing: .1em; }
+html[lang="en"] .hsnote p { letter-spacing: .07em; }
