@@ -1365,16 +1365,36 @@
     n.timers.forEach(clearTimeout);
     try {
       if (n.aud) {
-        n.aud.pause();
+        /* fade the recorded effect out over about 0.6 s instead of cutting it off when the player moves on */
+        var au = n.aud,
+          v0 = au.volume,
+          st = Date.now(),
+          FD = 600;
+        if (au.paused || au.ended) au.pause();
+        else {
+          var fi = setInterval(function () {
+            var k = (Date.now() - st) / FD;
+            if (k >= 1) {
+              clearInterval(fi);
+              try {
+                au.pause();
+              } catch (e) {}
+              return;
+            }
+            try {
+              au.volume = Math.max(0, v0 * (1 - k));
+            } catch (e) {}
+          }, 30);
+        }
       }
       if (n.out && AU.ctx) {
         var t = AU.ctx.currentTime;
         n.out.gain.cancelScheduledValues(t);
         n.out.gain.setValueAtTime(n.out.gain.value, t);
-        n.out.gain.linearRampToValueAtTime(0.0001, t + 0.05);
+        n.out.gain.linearRampToValueAtTime(0.0001, t + 0.6);
         n.srcs.forEach(function (s) {
           try {
-            s.stop(t + 0.08);
+            s.stop(t + 0.65);
           } catch (e) {}
         });
       }
@@ -2046,7 +2066,7 @@
     smsPing();
   }
   function boom() {
-    /* true-ending title: a deep, slow "kuuung" generated in code (sub-bass drop + a low rumble that fades out) */
+    /* true-ending title: a deep, long "kuuung" generated in code (sub-bass drop + mid-bass body + an impact + a low rumble that fades slowly), louder than before and run through a compressor so it does not clip */
     var g0 = sfxVol();
     if (!g0) return;
     try {
@@ -2056,34 +2076,50 @@
       var c = AU.ctx,
         t = c.currentTime + 0.05;
       if (c.state === "suspended") c.resume();
-      var o = c.createOscillator();
-      o.type = "sine";
-      o.frequency.setValueAtTime(72, t);
-      o.frequency.exponentialRampToValueAtTime(32, t + 1.7);
-      var g = c.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.85 * g0, t + 0.05);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
-      o.connect(g);
-      g.connect(c.destination);
-      o.start(t);
-      o.stop(t + 2.9);
-      var L = Math.floor(c.sampleRate * 2.6),
-        b = c.createBuffer(1, L, c.sampleRate),
-        d = b.getChannelData(0);
-      for (var i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, 2.2);
-      var n = c.createBufferSource();
-      n.buffer = b;
-      var lp = c.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.setValueAtTime(260, t);
-      lp.frequency.exponentialRampToValueAtTime(70, t + 2.2);
-      var ng = c.createGain();
-      ng.gain.value = 0.5 * g0;
-      n.connect(lp);
-      lp.connect(ng);
-      ng.connect(c.destination);
-      n.start(t);
+      var bus = c.createGain(),
+        cp = c.createDynamicsCompressor();
+      cp.threshold.value = -10;
+      cp.knee.value = 6;
+      cp.ratio.value = 8;
+      cp.attack.value = 0.003;
+      cp.release.value = 0.3;
+      bus.connect(cp);
+      cp.connect(c.destination);
+      function tone(type, f0, f1, fdur, peak, dec) {
+        var o = c.createOscillator(),
+          g = c.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(f0, t);
+        o.frequency.exponentialRampToValueAtTime(f1, t + fdur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak * g0, t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+        o.connect(g);
+        g.connect(bus);
+        o.start(t);
+        o.stop(t + dec + 0.1);
+      }
+      tone("sine", 78, 28, 3.2, 0.85, 4.8); /* sub-bass drop */
+      tone("triangle", 156, 56, 2.2, 0.25, 3.0); /* body, so it is audible on small speakers too */
+      function noise(len, pw, f0, f1, fdur, gain) {
+        var L = Math.floor(c.sampleRate * len),
+          b = c.createBuffer(1, L, c.sampleRate),
+          d = b.getChannelData(0);
+        for (var i = 0; i < L; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / L, pw);
+        var n = c.createBufferSource();
+        n.buffer = b;
+        var lp = c.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(f0, t);
+        lp.frequency.exponentialRampToValueAtTime(f1, t + fdur);
+        var ng = c.createGain();
+        ng.gain.value = gain * g0;
+        n.connect(lp);
+        lp.connect(ng);
+        ng.connect(bus);
+        n.start(t);
+      }
+      noise(4.4, 2.0, 320, 60, 3.8, 0.5); /* low rumble */
     } catch (e) {}
   }
   function thud() {
@@ -3685,7 +3721,11 @@
         bd.style.clipPath = WIPE[f] || WIPE.f;
         if (f === "f") bd.style.opacity = 0;
       }
-      if (p.bgs) bd.style.backgroundSize = p.bgs; /* bgs: fixed background-size, so a crop animation does not re-scale the picture (cover would) */
+      if (p.grow) {
+        bd.style.backgroundSize = p.bgs0 || p.bgs;
+        bd.style.backgroundPosition = p.pos0 || "50% 50%";
+      } /* grow: starts exactly like the picture it grows out of (same size / position), then shrinks into its own crop */
+      else if (p.bgs) bd.style.backgroundSize = p.bgs; /* bgs: fixed background-size, so a crop animation does not re-scale the picture (cover would) */
       d.appendChild(bd);
       d.classList.remove("empty");
       d._shown = true;
@@ -3728,7 +3768,7 @@
             f = p.from || "f";
           d = el("div", "pnc" + (p.bare ? " bare" : ""));
           d._nodim = !!p.nodim;
-          put(d, r0);
+          put(d, p.grow || r0);
           var SL = {
             l: [-(r0[0] + r0[2]), 0],
             r: [1600 - r0[0], 0],
@@ -3770,6 +3810,16 @@
               if (d._lockL != null) d.style.left = d._lockL + "px";
               else d.style.transform = "translate(0,0)";
               d.style.opacity = 1;
+              if (p.grow) {
+                put(d, r0);
+                var gb = d.querySelector(".bd");
+                if (gb) {
+                  gb.style.transition =
+                    "background-size 1s cubic-bezier(.4,.05,.2,1), background-position 1s cubic-bezier(.4,.05,.2,1), transform 10s cubic-bezier(.25,.5,.3,1)";
+                  gb.style.backgroundSize = p.bgs;
+                  gb.style.backgroundPosition = (p.cx == null ? 0.5 : p.cx) * 100 + "% " + (p.cy == null ? 0.5 : p.cy) * 100 + "%";
+                }
+              }
             });
           });
           d._k = k + ":" + o.src + o.id;
@@ -3826,6 +3876,13 @@
             setTimeout(function () {
               d.style.visibility = "hidden";
             }, 1800);
+          } else if (p.cut && (nr[2] === 0 || nr[3] === 0)) {
+            /* cut: the grow panel that follows already lies exactly over this picture, so just switch this one off right after it is painted */
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                d.style.visibility = "hidden";
+              });
+            });
           } else if (p.push && (nr[2] === 0 || nr[3] === 0)) {
             /* push-out: the panel keeps its size and slides off the screen (l = to the left, u = upwards) in step with the picture that comes in */
             var cl = parseFloat(d.style.left) || 0,
@@ -4087,7 +4144,7 @@
         setTimeout(function () {
           ui("ending", "");
         }, 200); /* the true ending has no entrance sound (only its theme music) */
-      if (o.mark.tru) boom();
+      /* the true-ending title no longer plays the boom (boom() is kept, unused) */
       var mk = el(
         "div",
         "endmark intro" + (o.mark.tru ? " tru" : ""),
@@ -4645,11 +4702,11 @@
           blk.appendChild(pc);
           mk.push([j, pc]);
         }
-        if (FB && FB[2] && LANG === "en") {
+        if (FB && LANG === "en") {
           /* English: the Korean box widths do not fit English text, so the box hugs its text (wraps only at the stage edge) */
           blk.classList.add("hug");
           blk.style.width = "max-content";
-          blk.style.maxWidth = Math.max(300, 1600 - FB[0] - 40) + "px";
+          blk.style.maxWidth = Math.max(300, Math.min(FB[2] ? 1600 : 900, 1600 - FB[0] - 40)) + "px";
         } else if (FB && FB[2]) blk.style.width = FB[2] + "px";
         else blk.style.width = Math.ceil(blk.getBoundingClientRect().width / (cv.getBoundingClientRect().width / 1600 || 1)) + "px";
         if (!blk.classList.contains("hug")) blk.style.maxWidth = ""; /* fit the width to the longest line */
@@ -5755,10 +5812,23 @@
       localStorage.setItem("gbd_seen", "1");
     } catch (e) {}
     var pv = backEl.querySelector(".bgimg"),
-      pvSrc = pv ? pv.getAttribute("src") : ""; /* lay the ending image just seen, darkened, behind */
+      pvSrc = pv ? pv.getAttribute("src") : "",
+      wasPg = backEl.classList.contains("pmode"); /* lay the ending image just seen, darkened, behind */
+    if (!pvSrc && wasPg && cur && cur.src) pvSrc = cur.src; /* true ending (cut pages): the last picture is the ending's own image */
     scene("turn");
     root.setAttribute("data-final", "1"); /* the closing screen (other endings): bottom log / prev / next / skip buttons stay hidden */
-    if (pvSrc) {
+    if (pvSrc && wasPg) {
+      /* came from a cut page: put the already decoded picture straight into the ghost layer at full opacity, with no fade, so the screen does not blink before the closing text */
+      var pe = PRE[pvSrc] && PRE[pvSrc].im,
+        gi = pe || new Image();
+      gi.className = "bgimg";
+      gi.removeAttribute("style");
+      ghostClear();
+      ghost.style.transition = "none";
+      ghost.style.opacity = "1";
+      ghost.appendChild(gi);
+      if (!pe) gi.src = wp(pvSrc);
+    } else if (pvSrc) {
       var bim = new Image();
       bim.className = "bgimg";
       bim.onload = function () {

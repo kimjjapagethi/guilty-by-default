@@ -2184,3 +2184,7 @@ html:has(#bdfill img) .cs-bd { display: none; }
 .sel.cs { background: transparent; } /* the burgundy ground is #back.pmode (fixed, full screen); the backdrop layer #bdfill shows through the stage */
 html[lang="ko"] .hsnote p { letter-spacing: .1em; }
 html[lang="en"] .hsnote p { letter-spacing: .07em; }
+
+/* bt-acc: bold burgundy closing line (Emma true ending) */
+[data-op="1"] #canvas > .pcs.figbox.bt-acc .cap.incap { background: var(--ivory); }
+[data-op="1"] #canvas > .pcs.figbox.bt-acc .cap .tx { color: var(--burgundy); font-weight: 900; }
