@@ -84,6 +84,21 @@ function body(req, cb, max) {
 }
 var TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.woff': 'font/woff', '.otf': 'font/otf', '.ttf': 'font/ttf', '.gif': 'image/gif', '.webm': 'video/webm', '.css': 'text/css; charset=utf-8', '.json': 'application/json' };
 
+/* ---------- PC 전용: 게임 입구 보호 (게임 파일은 수정하지 않는다) ---------- */
+var MOBILE_UA = /Android|iPhone|iPad|iPod|Mobile|Windows Phone|Silk|Kindle|webOS|BlackBerry|Opera Mini/i;
+function gateGame(req, res, file) {
+  var hdr = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Vary': 'User-Agent' };
+  if (MOBILE_UA.test(String(req.headers['user-agent'] || ''))) {
+    return fs.readFile(path.join(PUBLIC, 'shared', 'desktop-only.html'), function (e, b) { res.writeHead(200, hdr); res.end(e ? Buffer.from('<meta charset="utf-8">PC에서만 플레이할 수 있어요.') : b); });
+  }
+  fs.readFile(file, 'utf8', function (e, t) {
+    if (e) { res.writeHead(404); return res.end(); }
+    var tag = '<script src="/shared/desktop-only.js"></script>';
+    t = /<head[^>]*>/i.test(t) ? t.replace(/<head[^>]*>/i, function (m) { return m + tag; }) : tag + t; /* iPad의 '데스크톱 사이트' 모드처럼 서버가 못 알아보는 기기는 이 스크립트가 거른다 */
+    var buf = Buffer.from(t, 'utf8'); hdr['Content-Length'] = buf.length; res.writeHead(200, hdr); res.end(buf);
+  });
+}
+
 http.createServer(function (req, res) {
   var u = new URL(req.url, 'http://x'), ip = req.socket.remoteAddress || '';
   if (u.pathname === '/api/config') return json(res, 200, { mode: MODE });
@@ -169,6 +184,8 @@ http.createServer(function (req, res) {
   try { if (fs.statSync(file).isDirectory()) { /* 폴더 주소: /play → /play/ 로 이동, /play/ → index.html */
     if (rel.slice(-1) !== '/') { res.writeHead(301, { Location: rel + '/' + (u.search || '') }); return res.end(); }
     file = path.join(file, 'index.html'); } } catch (e) {}
+  /* 게임 입구(/play/ 와 /play/game.html): 휴대폰·태블릿은 안내 페이지로, PC는 게임 파일은 그대로 두고 응답에만 PC 전용 검사 스크립트를 끼워 보낸다 */
+  if (req.method === 'GET' && (file === path.join(PUBLIC, 'play', 'index.html') || file === path.join(PUBLIC, 'play', 'game.html'))) return gateGame(req, res, file);
   if (!fs.existsSync(file) && path.basename(file) === 'opening_pig.mp4') file = path.join(__dirname, 'opening_pig.mp4'); /* 프로젝트 폴더 바로 아래에 둬도 됨 */
   fs.stat(file, function (err, st) {
     if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end('<meta charset="utf-8"><body style="font:16px/1.8 sans-serif;padding:40px"><b>없는 주소예요: ' + String(u.pathname).replace(/</g, '') + '</b><br>게임 <a href="/play/">/play/</a> · 전시장 <a href="/play/?zone=1">/play/?zone=1</a> · 편집기 <a href="/editor">/editor</a> · 옆 화면 <a href="/side">/side</a> · 사이트 <a href="/">/</a>'); }

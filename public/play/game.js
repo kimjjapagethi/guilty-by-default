@@ -5846,21 +5846,22 @@
     var left = others.filter(function (e) {
       return !reached[endKey(c, e)];
     }).length; /* the number shown is the endings of this character NOT yet opened (the one just reached and any seen on earlier runs are not counted) */
+    var leftAll = left + (trueE && !trueSeen && !gotTrue ? 1 : 0); /* unseen endings of this character, True Ending included */
     var more =
-      "이 캐릭터에는 " +
-      left +
-      "개의 엔딩이 더 있고, True Ending에" +
-      (gotTrue || trueSeen ? " 도달했어요." : "는 도달하지 못했어요.");
-    if (!left) more = "이 캐릭터의 다른 엔딩은 모두 확인했고, True Ending에" + (gotTrue || trueSeen ? " 도달했어요." : "는 도달하지 못했어요.");
+      "이 캐릭터에는 아직 보지 못한 엔딩이 " +
+      leftAll +
+      "개 더 있어요" +
+      (gotTrue || trueSeen ? ". True Ending에는 도달했어요." : " (True Ending 포함).");
+    if (!leftAll) more = "이 캐릭터의 다른 엔딩은 모두 확인했고, True Ending에" + (gotTrue || trueSeen ? " 도달했어요." : "는 도달하지 못했어요.");
     if (gotTrue) more = left ? "True Ending에 도달했어요. 다른 엔딩이 " + left + "개 더 있어요." : "True Ending에 도달했어요. 다른 엔딩도 모두 확인했어요.";
     if (LANG === "en")
       more = gotTrue
         ? "You reached the True Ending. " +
           (left ? "There " + (left === 1 ? "is 1 more ending" : "are " + left + " more endings") + "." : "You have seen all the other endings too.")
-        : (left
-            ? "This character has " + left + " more ending" + (left === 1 ? "" : "s")
-            : "You have seen all the other endings of this character") +
-          (trueSeen ? ", and you reached the True Ending." : ", and you have not reached the True Ending.");
+        : (leftAll
+            ? "This character has " + leftAll + " more ending" + (leftAll === 1 ? "" : "s") + " you have not seen"
+            : "You have seen every ending of this character") +
+          (trueSeen ? ", and you reached the True Ending." : leftAll ? " (including the True Ending)." : ".");
     var tIdx = c.endings.indexOf(trueE);
     var TIPS = {
       서연: "두 번의 선택 모두, 책임을 묻는 상대를 사람이 아닌 기업으로 향하게 해 보세요.",
