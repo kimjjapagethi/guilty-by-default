@@ -4625,7 +4625,7 @@
         return "back";
       } /* time during which only the image is shown before this line appears (pressing skips it) */
       if (my !== run) return;
-      if (pgChanged && o.pageCap && (await G(hold(comic ? 650 : 1100, false), ep)) === "back") {
+      if (pgChanged && o.pageCap && (await G(hold(comic ? 1100 : 1100, false), ep)) === "back") {
         if (i > 0) {
           i -= 2;
           continue;
@@ -4911,9 +4911,10 @@
       if (comic)
         autoMs = Math.max(
           autoMs,
-          800 + full.length * 45,
+          1300 + full.length * 80,
         ); /* Opening (test): after finishing typing, it waits a reading time proportional to the character count, then advances automatically. Pressing advances immediately */
       if (ln.fx === "rise") autoMs = Math.max(autoMs, 4200);
+      if (comic && /(\.\.\.|…)\s*$/.test(full) && ln.hold == null) autoMs = Math.min(autoMs, 900); /* a line that trails off with "..." flows straight into the next box (otherwise it sits there looking cut off) */
       if (ln.hold != null) autoMs = Math.max(0, +ln.hold) || 1; /* hold: ms the finished line stays before the next one (overrides the reading-time rule) */
       if (ln.fx === "chat") autoMs = Math.max(autoMs, 700); /* chat: once the bubbles (two per line) have been sent, the next log comes up by itself */
       if (SEG && +VX(ln, "vTo") > 0 && autoMs > 0)
@@ -5547,6 +5548,14 @@
   async function play(ci, rs) {
     var ep = EPOCH;
     var my = ++run;
+    setTimeout(function () {
+      /* warm up the closing-screen thumbnails (this character's endings) so that screen does not decode them while it animates in */
+      try {
+        ((CH[ci] && CH[ci].endings) || []).forEach(function (e2) {
+          if (e2 && e2.src) pre(e2.src);
+        });
+      } catch (e3) {}
+    }, 1500);
     PHASE = "play";
     HIST = [];
     HKEY = {};
@@ -5847,21 +5856,22 @@
       return !reached[endKey(c, e)];
     }).length; /* the number shown is the endings of this character NOT yet opened (the one just reached and any seen on earlier runs are not counted) */
     var leftAll = left + (trueE && !trueSeen && !gotTrue ? 1 : 0); /* unseen endings of this character, True Ending included */
-    var more =
-      "이 캐릭터에는 아직 보지 못한 엔딩이 " +
-      leftAll +
-      "개 더 있어요" +
-      (gotTrue || trueSeen ? ". True Ending에는 도달했어요." : " (True Ending 포함).");
-    if (!leftAll) more = "이 캐릭터의 다른 엔딩은 모두 확인했고, True Ending에" + (gotTrue || trueSeen ? " 도달했어요." : "는 도달하지 못했어요.");
+    var more = !trueE
+      ? left
+        ? "이 캐릭터에는 다른 엔딩이 " + left + "개 더 있어요."
+        : "이 캐릭터의 엔딩은 모두 확인했어요."
+      : (gotTrue || trueSeen ? "True Ending에 도달했어요." : "True Ending을 아직 못 봤어요.") +
+        " " +
+        (left ? "이 캐릭터에는 다른 엔딩이 " + left + "개 더 있어요." : "이 캐릭터의 다른 엔딩은 모두 확인했어요.");
     if (gotTrue) more = left ? "True Ending에 도달했어요. 다른 엔딩이 " + left + "개 더 있어요." : "True Ending에 도달했어요. 다른 엔딩도 모두 확인했어요.";
-    if (LANG === "en")
-      more = gotTrue
-        ? "You reached the True Ending. " +
-          (left ? "There " + (left === 1 ? "is 1 more ending" : "are " + left + " more endings") + "." : "You have seen all the other endings too.")
-        : (leftAll
-            ? "This character has " + leftAll + " more ending" + (leftAll === 1 ? "" : "s") + " you have not seen"
-            : "You have seen every ending of this character") +
-          (trueSeen ? ", and you reached the True Ending." : leftAll ? " (including the True Ending)." : ".");
+    if (LANG === "en") {
+      var oth = left ? "This character has " + left + " more ending" + (left === 1 ? "" : "s") + "." : "You have seen all the other endings of this character.";
+      more = !trueE
+        ? oth
+        : gotTrue
+          ? "You reached the True Ending. " + (left ? "There " + (left === 1 ? "is 1 more ending" : "are " + left + " more endings") + "." : "You have seen all the other endings too.")
+          : (trueSeen ? "You reached the True Ending." : "You haven't seen the True Ending yet.") + " " + oth;
+    }
     var tIdx = c.endings.indexOf(trueE);
     var TIPS = {
       서연: "두 번의 선택 모두, 책임을 묻는 상대를 사람이 아닌 기업으로 향하게 해 보세요.",
@@ -5889,7 +5899,7 @@
         t = el(
           "div",
           "tile" + (seen ? " seen" : "") + (isTrue(e) ? " tru" : ""),
-          (e.src ? '<img src="' + esc(e.src) + '" alt="">' : "") +
+          (e.src ? '<img decoding="async" src="' + esc(wp(e.src)) + '" alt="">' : "") +
             "<span>" +
             (seen ? "" : "?") +
             '</span><i class="tn">' +
@@ -6109,7 +6119,8 @@
     }
     document.addEventListener("pointerdown", function (e) {
       if (root.getAttribute("data-op") !== "1") return;
-      if (e.target.closest && e.target.closest("button, a, input, textarea")) return;
+      var ffb = e.target.closest && e.target.closest("button, a, input, textarea");
+      if (ffb && !ffb.matches("#prevbtn .nx2")) return; /* the bottom-right "hold to fast-forward" hint is a button too: holding it must fast-forward as well (its click does nothing during the opening) */
       stop();
       ffT = setTimeout(function () {
         ffOn = true;
