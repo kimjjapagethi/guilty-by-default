@@ -3,9 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#180c10"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Guilty by Default</title>
 <link rel="icon" href="../shared/logo_symbol.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../shared/ds.css"><link rel="stylesheet" href="game.css?v=20261207e">
+<link rel="preload" as="font" type="font/woff2" href="../shared/fonts/SUIT/SUIT-Variable.woff2" crossorigin><link rel="preload" as="font" type="font/otf" href="../shared/fonts/PPFrama/PPFrama-Regular.otf" crossorigin>
+<link rel="stylesheet" href="../shared/ds.css"><link rel="stylesheet" href="game.css?v=20261208f">
 </head><body>
 <div id="back"></div><div id="canvas"></div><div id="ui"></div>
-<script src="lang-en.js?v=20261207e"></script>
-<script src="game.js?v=20261207e"></script>
+<script>/* Safari: load the fonts up front, then repaint once so no text stays stuck in the fallback face */
+(function(){var f=document.fonts;if(!f||!f.load)return;
+Promise.all([f.load('400 100px "PP Frama"'),f.load('200 100px "PP Frama"'),f.load('500 30px "SUIT"'),f.load('300 30px "SUIT"'),f.load('700 30px "SUIT"')]).catch(function(){}).then(function(){
+ var b=document.body;if(!b)return;requestAnimationFrame(function(){var d=b.style.display;b.style.display="none";void b.offsetHeight;b.style.display=d;});});})();</script>
+<script src="lang-en.js?v=20261208f"></script>
+<script src="game.js?v=20261208f"></script>
 </body></html>

@@ -40,8 +40,8 @@
   --bar-me:   var(--burgundy);
   --btn:      var(--burgundy-dark);
   --btn-ink:  var(--ivory);
-  --font-display: 'PP Frama', 'Orbit', 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
-  --font-body: 'PP Frama', 'Orbit', 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-display: 'PP Frama', 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-body: 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --lh-body: 1.4;   /* 본문 행간 140% */
 
   /* 대기 화면(돼지 영상) 색 — 여기만 바꾸면 됩니다. 주소 뒤에 ?bg=BCD8DD&line=460E21 처럼 붙여 미리 볼 수도 있습니다 */
@@ -53,7 +53,7 @@
   --cap-bottom: calc(116 * var(--u)); /* 자막 마지막 줄의 아래 끝선: 화면 아래에서 116px, ▼는 그 아래 12px에 고정 */
   --tag-ink: rgba(255,255,255,.7); /* 화자 이름표: 박스 없는 텍스트 */
   --type-ms: 38;                   /* 대사 타자 속도(글자당 ms) */
-  --font-mono: ui-monospace, Consolas, 'D2Coding', 'Courier New', monospace; /* AI 대사 */
+  --font-mono: 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; /* AI 대사 */
   --hit-hint: '▼';                 /* 다음으로 넘기는 힌트: 대사 끝에서 깜빡이는 삼각형 */
 
 }

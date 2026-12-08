@@ -2890,7 +2890,8 @@
     }); /* do not keep focus after pressing, so Space / Enter do not act on the button and the screen advance at the same time */
     prevBtn.querySelector(".nx2").onclick = function (e) {
       e.stopPropagation();
-      if (root.getAttribute("data-op") === "1" || root.hasAttribute("data-itemlock")) return;
+      if (root.hasAttribute("data-itemlock")) return;
+      if (root.getAttribute("data-op") === "1" && (!window.__gbdOpTap || Date.now() - (window.__gbdLineT || 0) < 450)) return;
       if (onNext) onNext();
     };
     skipBtn = el("button", "", "건너뛰기");
@@ -4187,8 +4188,12 @@
     var hit = el("div", "hit", "▼");
     cv.appendChild(hit);
     tap.addEventListener("click", function () {
-      if (root.getAttribute("data-op") === "1" || root.hasAttribute("data-itemlock")) return;
-      /* the opening can only be fast-forwarded by holding down */ if (onNext) onNext();
+      if (root.hasAttribute("data-itemlock")) return;
+      /* the opening (test): a tap shows the next line; holding to fast-forward is off. Other data-op sequences (true endings) are unchanged */
+      if (root.getAttribute("data-op") === "1") {
+        if (!window.__gbdOpTap || Date.now() - (window.__gbdLineT || 0) < 450) return;
+      }
+      if (onNext) onNext();
     });
     function typeText(tx, full, ms) {
       if (SKIP)
@@ -4272,17 +4277,30 @@
     }
     function hold(ms, showHit) {
       if (SKIP) return Promise.resolve();
+      window.__gbdLineT = Date.now();
       return new Promise(function (res) {
-        var t = ms ? setTimeout(go, ms) : 0;
-        function go() {
+        var t = ms
+          ? setTimeout(function () {
+              go(false);
+            }, ms)
+          : 0;
+        function go(byTap) {
           clearTimeout(t);
+          /* opening, tap-to-next: the narration stops the instant the player taps; the next line restarts it from its own start */
+          if (byTap === true && window.__gbdOpTap && root.getAttribute("data-op") === "1") {
+            segStop();
+            clearTimeout(BELLT);
+            FFPEND = true;
+          }
           hit.classList.remove("on");
           onNext = null;
           BACKFN = null;
           res();
         }
         if (showHit) hit.classList.add("on");
-        onNext = go;
+        onNext = function () {
+          go(true);
+        };
         BACKFN = function () {
           clearTimeout(t);
           hit.classList.remove("on");
@@ -4813,6 +4831,11 @@
       }
       if (VX(ln, "voice")) segStart(VX(ln, "voice"), VX(ln, "vk"));
       LVTO = +VX(ln, "vTo") > 0 ? +VX(ln, "vTo") : 0;
+      /* tap-to-next in the opening: the previous line's narration is cut off and the narration jumps to where this line starts */
+      if (window.__gbdOpTap && SEG && !VX(ln, "voice") && !window.__gbdFF) {
+        if (ln.vOff) segStop();
+        else if (SEG.a.currentTime < LSTART - 0.15) ffResume(LSTART);
+      }
       if (FFPEND && !window.__gbdFF) {
         FFPEND = false;
         if (!SEG && SEGSRC && !ln.vOff) ffResume(LSTART);
@@ -5098,7 +5121,7 @@
     im.onerror = function () {
       backEl.className = "ph";
     };
-    im.src = "media/common/front_page_cover.webp";
+    im.src = "media/common/frontpage_candidate1.webp"; /* new front page picture (16:10, cover-cropped to the 16:9 stage) */
     var _imerr = im.onerror;
     im.onerror = function () {
       im.onerror = _imerr;
@@ -5205,7 +5228,8 @@
       nx2t = nx2 && nx2.firstChild;
     if (nx2t && nx2t.nodeType === 3)
       nx2t.nodeValue =
-        "꾹 눌러 빨리 감기"; /* the opening advances by itself, so holding down fast-forwards it */
+        "화면을 눌러 다음 대사"; /* the opening advances by itself; a tap shows the next line (test) */
+    window.__gbdOpTap = true;
     SKIP = false;
     await G(runArr(SC.opening, 0, my), ep);
     if (SEG && SEG.a && !SEG.a.paused && !SEG.a.ended) {
@@ -5222,6 +5246,7 @@
         n.remove();
       });
     }
+    window.__gbdOpTap = false;
     root.removeAttribute("data-op");
     poke(); /* the opening is over: the 90 s idle count starts from here */
   }
@@ -6118,7 +6143,7 @@
       }
     }
     document.addEventListener("pointerdown", function (e) {
-      if (root.getAttribute("data-op") !== "1") return;
+      if (root.getAttribute("data-op") !== "1" || window.__gbdOpTap) return;
       var ffb = e.target.closest && e.target.closest("button, a, input, textarea");
       if (ffb && !ffb.matches("#prevbtn .nx2")) return; /* the bottom-right "hold to fast-forward" hint is a button too: holding it must fast-forward as well (its click does nothing during the opening) */
       stop();

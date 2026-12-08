@@ -194,7 +194,7 @@ html, body { width: 100%; }
 .cap.ai .tx { text-align: left; display: inline-block; max-width: 1180px; line-height: 1.5; }
 
 .title .ttl { position: absolute; left: 64px; top: 52px; text-align: left; color: var(--ivory); text-shadow: 0 3px 24px rgba(0,0,0,.6); }
-.title .ttl h1 { font-family: 'PP Frama', var(--font-display); font-weight: 400; font-size: 112px; line-height: 1; letter-spacing: -.01em; margin: 0; }
+.title .ttl h1 { font-family: 'PP Frama', 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; font-weight: 400; font-size: 112px; line-height: 1; letter-spacing: -.01em; margin: 0; }
 .title .ttl p { font-size: 30px; font-weight: 500; letter-spacing: .02em; margin: 22px 0 0; }
 
 /* 인물 선택: 좌측 정렬, 고른 인물은 숨김 */
@@ -387,7 +387,7 @@ html, body { width: 100%; }
 .loading .lh.big { font-family: inherit; font-weight: 800; letter-spacing: -.01em; font-size: 54px; line-height: 1.25; color: var(--ivory); margin-bottom: 20px; white-space: pre-line; text-shadow: 0 2px 20px rgba(0,0,0,.5); }
 
 /* v24 AI 대사: 한글·영문·숫자를 한 서체(Pretendard)로 통일. 크기·행간은 그대로 */
-.cap.ai .tx { font-family: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif !important; word-spacing: normal !important; font-variant-numeric: normal; }
+.cap.ai .tx { font-family: 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif !important; word-spacing: normal !important; font-variant-numeric: normal; }
 
 /* v25 로딩: 로딩바를 제목 위로, 제목은 조금 작게 */
 .loading .ltip { bottom: 64px; }
@@ -450,10 +450,13 @@ html, body { width: 100%; }
 
 
 /* v37 서체 SUIT (게임 전체; 첫 화면 영문 제목만 PP Frama) · 글자 크기·그라데이션 축소 · 인물 선택 = 첫 클릭 소개, 두 번째 클릭 시작 */
-@font-face { font-family: 'SUIT'; font-weight: 100 900; font-style: normal; font-display: block; src: url('../shared/fonts/SUIT/SUIT-Variable.woff2') format('woff2-variations'), url('../shared/fonts/SUIT/SUIT-Variable.woff2') format('woff2'); }
-:root { --font-body: 'SUIT', 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; --font-display: 'SUIT', 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; }
-.cap.ai .tx { font-family: 'SUIT', 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif !important; }
-.title .ttl h1 { font-family: 'PP Frama', 'SUIT', sans-serif; }
+@font-face { font-family: 'PP Frama'; font-weight: 100 250; font-style: normal; font-display: block; src: url('../shared/fonts/PPFrama/PPFrama-Extralight.otf') format('opentype'); }
+@font-face { font-family: 'PP Frama'; font-weight: 251 700; font-style: normal; font-display: block; src: url('../shared/fonts/PPFrama/PPFrama-Regular.otf') format('opentype'); }
+@font-face { font-family: 'PP Frama'; font-weight: 701 900; font-style: normal; font-display: block; src: url('../shared/fonts/PPFrama/PPFrama-Black.otf') format('opentype'); }
+@font-face { font-family: 'SUIT'; font-weight: 100 900; font-style: normal; font-display: block; src: url('../shared/fonts/SUIT/SUIT-Variable.woff2') format('woff2'); }
+:root { --font-body: 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; --font-display: 'PP Frama', 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; --font-mono: 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; }
+.cap.ai .tx { font-family: 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif !important; }
+.title .ttl h1 { font-family: 'PP Frama', 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; }
 .cap .tx { font-size: 30px; line-height: 1.38; }
 .cap .nm { font-size: 19px; margin-bottom: 10px; }
 .cap.ai .tx { font-size: 26px; }
@@ -2051,7 +2054,7 @@ html[data-paused] #canvas *, html[data-paused] #back *, html[data-paused] #ghost
 [data-op="1"] #canvas > .pcs.figbox .cap.incap.pre { visibility: hidden; }
 [data-op="1"] #canvas > .pcs.figbox .cap .body { -webkit-mask-image: none; mask-image: none; animation: bigin .5s cubic-bezier(.2,.7,.2,1) both; }
 [data-op="1"] #canvas > .pcs.figbox .cap .nm { display: none; }
-[data-op="1"] #canvas > .pcs.figbox .cap .tx { font-family: 'SUIT', 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif !important; font-size: 23.8px; font-weight: 600; line-height: 1.45; letter-spacing: -.03em; color: var(--burgundy-dark); text-shadow: none; white-space: pre-line; opacity: 1; }
+[data-op="1"] #canvas > .pcs.figbox .cap .tx { font-family: 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif !important; font-size: 23.8px; font-weight: 600; line-height: 1.45; letter-spacing: -.03em; color: var(--burgundy-dark); text-shadow: none; white-space: pre-line; opacity: 1; }
 [data-op="1"] #canvas > .pcs.figbox.plain .cap .tx { color: var(--ivory); white-space: pre; }
 
 /* v240 첫 화면: 설정은 글자 대신 톱니바퀴 아이콘(게임 안 설정 버튼과 통일) / 플레이에 마우스를 올리면 심볼이 포인트 버건디색 */
@@ -2188,3 +2191,12 @@ html[lang="en"] .hsnote p { letter-spacing: .07em; }
 /* bt-acc: bold burgundy closing line (Emma true ending) */
 [data-op="1"] #canvas > .pcs.figbox.bt-acc .cap.incap { background: var(--ivory); }
 [data-op="1"] #canvas > .pcs.figbox.bt-acc .cap .tx { color: var(--burgundy); font-weight: 900; }
+
+/* ---- first screen (frontpage_candidate1 layout): title + sub top-left, a flat burgundy Play box bottom-right ---- */
+[data-scene="title"] .title .ttl { left: 93px; top: 36px; }
+[data-scene="title"] .title .ttl h1 { font-family: 'PP Frama', 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; font-weight: 400; font-size: 122px; line-height: .92; letter-spacing: -.01em; text-shadow: 0 2px 6px rgba(0,0,0,.4), 0 6px 30px rgba(0,0,0,.55), 0 0 70px rgba(0,0,0,.35); }
+[data-scene="title"] .title .ttl p { font-family: 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; font-weight: 300; font-size: 47px; line-height: 1.2; letter-spacing: -.01em; margin: 22px 0 0; text-shadow: 0 2px 6px rgba(0,0,0,.45), 0 4px 24px rgba(0,0,0,.55), 0 0 50px rgba(0,0,0,.3); }
+[data-scene="title"] .title .btns { right: 79px; bottom: 41px; display: block; }
+[data-scene="title"] .title .btns .tbtn:first-child { display: grid; place-items: center; width: 216px; height: 73px; padding: 0; font-family: 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; font-size: 31px; font-weight: 500; letter-spacing: 0; line-height: 1; color: var(--ivory); background: var(--burgundy); border-radius: 0; text-shadow: none; transition: background .2s ease; }
+[data-scene="title"] .title .btns .tbtn:first-child::before { display: none; }
+[data-scene="title"] .title .btns .tbtn:first-child:hover, [data-scene="title"] .title .btns .tbtn:first-child:focus-visible { background: #c40a49; }
