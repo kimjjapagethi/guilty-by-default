@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stakeholder Map (test)</title>
+<style>
+@font-face{font-family:"PP Frama";font-weight:100 900;src:url(shared/fonts/PPFrama/PPFrama-Regular.otf) format("opentype");font-display:swap}
+@font-face{font-family:"SUIT";font-weight:100 900;src:url(shared/fonts/SUIT/SUIT-Variable.woff2) format("woff2");font-display:swap}
+:root{--iv:#f9f4ef;--wine:#460e21;--burg:#a8083d}
+*{box-sizing:border-box;margin:0}
+body{background:var(--iv);color:#1a0a10;font-family:"SUIT","Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:100svh}
+.top{padding:28px clamp(20px,5.5vw,80px) 8px;display:flex;justify-content:space-between;align-items:baseline;color:var(--wine)}
+.top b{font:400 clamp(28px,3.4vw,48px)/1.1 "PP Frama","SUIT",sans-serif;letter-spacing:-.02em}
+.top span{font-size:14px;color:rgba(70,14,33,.55)}
+.stage{padding:0 clamp(12px,4vw,60px) 32px}
+.map{position:relative;margin:0 auto;aspect-ratio:862/1276;width:min(100%,862px);container-type:inline-size}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.e path,.e line{fill:none;stroke:#1a0a10;stroke-width:1.5;transition:opacity .25s,stroke .25s}
+.n,.l{position:absolute;transition:opacity .25s;mix-blend-mode:multiply}
+.n{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.n.fixed{pointer-events:none}
+.n img{display:block;width:100%;height:auto}
+.l{font-size:max(2.55cqw,12px);line-height:1.38;white-space:nowrap;pointer-events:none}
+.l b{display:block;font-weight:700}.l i{display:block;font-style:normal;font-weight:400}
+.map.has-hot .n:not(.hot),.map.has-hot .l:not(.hot){opacity:.25}
+.map.has-hot .e:not(.hot){opacity:.1}
+.map.has-hot .e.hot path,.map.has-hot .e.hot line{stroke:var(--burg)}
+.l.hot{color:var(--burg)}
+.n:focus-visible{outline:2px solid var(--burg);outline-offset:6px}
+.hint{text-align:center;font-size:14px;color:rgba(70,14,33,.55);margin-top:8px}
+</style></head><body>
+<div class="top"><b>Stakeholder</b><span>맵 테스트 · 인물을 눌러 보세요</span></div>
+<div class="stage"><div class="map" id="map">
+<svg viewBox="0 0 862 1276" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 12 12" refX="10.5" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5 L10.5 6 L1 10.5" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><g class="e" data-k="del mike"><line x1="318" y1="195" x2="486" y2="131" marker-start="url(#ah)" marker-end="url(#ah)"/></g><g class="e" data-k="del emma"><line x1="343" y1="310" x2="683" y2="465" marker-start="url(#ah)" marker-end="url(#ah)"/></g><g class="e" data-k="mike seoyeon"><line x1="523" y1="255" x2="358" y2="672" marker-start="url(#ah)" marker-end="url(#ah)"/></g><g class="e" data-k="ruso seoyeon"><line x1="178" y1="577" x2="272" y2="778" marker-start="url(#ah)" marker-end="url(#ah)"/></g><g class="e" data-k="seoyeon emma"><line x1="402" y1="763" x2="613" y2="630" marker-start="url(#ah)" marker-end="url(#ah)"/></g><g class="e" data-k="gbd seoyeon"><line x1="723" y1="1020" x2="420" y2="876" marker-end="url(#ah)"/></g><g class="e" data-k="gbd emma"><line x1="755" y1="1003" x2="700" y2="650" marker-end="url(#ah)"/></g><g class="e" data-k="gbd ruso"><path d="M676 1043 C 96 1068, 88 800, 134 592" marker-end="url(#ah)"/></g></svg>
+<div class="n" data-k="del" tabindex=0 style="left:24.826%;top:5.094%;width:9.281%"><img src="img/map/del.png" alt="델리-04"></div>
+<div class="n" data-k="mike" tabindex=0 style="left:59.861%;top:2.116%;width:8.353%"><img src="img/map/mike.png" alt="마이클"></div>
+<div class="n" data-k="ruso" tabindex=0 style="left:12.413%;top:27.038%;width:11.369%"><img src="img/map/ruso.png" alt="루소"></div>
+<div class="n" data-k="emma" tabindex=0 style="left:78.306%;top:32.915%;width:14.501%"><img src="img/map/emma.png" alt="엠마"></div>
+<div class="n" data-k="seoyeon" tabindex=0 style="left:34.571%;top:54.702%;width:9.977%"><img src="img/map/seoyeon.png" alt="서연"></div>
+<div class="n" data-k="gbd" tabindex=0 style="left:83.875%;top:80.878%;width:8.353%"><img src="img/map/gbd.png" alt="??"></div>
+<div class="n fixed" data-k="gbd emma" style="left:77.146%;top:57.132%;width:13.921%"><img src="img/map/env.png" alt=""></div>
+<div class="l" data-k="del" style="left:15.429%;top:18.887%"><b>델리-04</b><i style="margin-left:1.23em">AI Humanoid</i></div>
+<div class="l" data-k="mike" style="left:52.204%;top:13.636%"><b>마이클</b><i style="margin-left:1.50em">Victim</i></div>
+<div class="l" data-k="ruso" style="left:3.480%;top:39.420%"><b>루소</b><i style="margin-left:1.45em">SURVIVAL</i></div>
+<div class="l" data-k="emma" style="left:73.202%;top:45.141%"><b>엠마</b><i style="margin-left:0.00em">STABILITY</i></div>
+<div class="l" data-k="seoyeon" style="left:28.422%;top:66.693%"><b>서연</b><i style="margin-left:0.36em">JUSTICE</i></div>
+<div class="l" data-k="gbd" style="left:78.422%;top:92.320%"><b>??</b><i style="margin-left:-0.14em">Guilty by Default</i></div>
+</div><p class="hint">연결선을 따라 관계를 확인할 수 있어요</p></div>
+<script>
+const map=document.getElementById('map');
+const all=[...map.querySelectorAll('.n,.l')],nodes=[...map.querySelectorAll('.n:not(.fixed)')],edges=[...map.querySelectorAll('.e')];
+let sel=null;const has=(el,k)=>el.dataset.k.split(' ').includes(k);
+function show(k){map.classList.toggle('has-hot',!!k);
+  const linked=new Set(edges.filter(e=>k&&has(e,k)).flatMap(e=>e.dataset.k.split(' ')));
+  all.forEach(n=>n.classList.toggle('hot',!!k&&n.dataset.k.split(' ').some(x=>linked.has(x)||x===k)));
+  edges.forEach(e=>e.classList.toggle('hot',!!k&&has(e,k)))}
+nodes.forEach(n=>{const k=n.dataset.k;
+  n.addEventListener('mouseenter',()=>{if(!sel)show(k)});n.addEventListener('mouseleave',()=>{if(!sel)show(null)});
+  n.addEventListener('click',e=>{e.stopPropagation();sel=sel===k?null:k;show(sel)});
+  n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=sel===k?null:k;show(sel)}})});
+document.addEventListener('click',()=>{sel=null;show(null)});
+</script></body></html>

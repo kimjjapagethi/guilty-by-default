@@ -50,3 +50,19 @@ tools/mk_site.py        사이트 페이지 생성:  python3 tools/mk_site.py
 - 전시 PC: `node server.js` 후 `/play/?zone=1`. 옆 화면 `/side`, 편집기 `/editor`.
 - 사이트 글(리서치 피드, 팀 소개)은 `tools/mk_site.py` 위쪽 데이터를 고치고 다시 실행하세요.
 - GitHub Pages는 정적 호스팅이라 서버 API(`/api/*`)가 없습니다. 웹 플레이 통계 저장은 추후 Google Sheets 연동 예정.
+
+## 폴더 정리 규칙 (2026-12-09)
+
+| 위치 | 용도 |
+|---|---|
+| `public/` | 서버가 그대로 내보내는 것만. 백업·원본 파일을 두지 않는다 |
+| `public/index.html` | 웹사이트(해시 라우팅 단일 파일). 이미지는 `public/img/` |
+| `public/play/` | 게임 (`game.html`, `game.js`, `game.css`, `media/`) |
+| `public/map-test.html` | 인물 관계도 맵 테스트 (이미지는 `public/img/map/`) |
+| `_archive/backups/` | `*.before-*` 백업 전부 (public 안의 같은 경로 구조로 보관) |
+| `_archive/originals/` | 웹 이미지의 원본 PNG, 모자이크 전 사진 등 (**공개하면 안 되는 원본 포함**) |
+| `_archive/figma-downloads/` | 피그마에서 받은 임시 이미지 |
+| `_archive/to-delete/` | 지워도 되는지 확인 중인 것 |
+| `tools/` | 변환·동기화 스크립트 (`sync-cover.py`: 게임 커버 → 웹 첫 화면) |
+
+`_archive/`는 `.gitignore`에 들어 있어 GitHub에 올라가지 않는다. 새 백업은 `public/` 밖 `_archive/backups/`에 만든다.

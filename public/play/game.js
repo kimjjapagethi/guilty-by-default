@@ -3114,6 +3114,7 @@
     document.querySelectorAll(".skh, .idle, .pmod, .sms").forEach(function (x) {
       x.remove();
     });
+    window.__gbdOpTap = false;
     ["data-itemlock", "data-paused", "data-setopen", "data-nolog", "data-op"].forEach(function (k) {
       root.removeAttribute(k);
     }); /* clean up so the previous scene's skip button, profile, alerts, etc. do not stay and overlap when returning to the start */
@@ -5305,7 +5306,8 @@
     root.setAttribute("data-op", "1");
     var nx2 = document.querySelector("#prevbtn .nx2"),
       nx2t = nx2 && nx2.firstChild;
-    if (nx2t && nx2t.nodeType === 3) nx2t.nodeValue = "꾹 눌러 빨리 감기";
+    if (nx2t && nx2t.nodeType === 3) nx2t.nodeValue = "화면을 눌러 다음 대사"; /* same mechanism as the opening: it advances by itself, a tap cuts the narration and shows the next line */
+    window.__gbdOpTap = true;
     await G(runArr(arr, 0, my), ep);
     if (SEG && SEG.a && !SEG.a.paused && !SEG.a.ended) {
       var remS = (SEG.a.duration || 0) - SEG.a.currentTime;
@@ -5320,6 +5322,7 @@
         n.remove();
       });
     }
+    window.__gbdOpTap = false;
     root.removeAttribute("data-op");
   }
 

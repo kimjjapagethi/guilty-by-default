@@ -2200,3 +2200,6 @@ html[lang="en"] .hsnote p { letter-spacing: .07em; }
 [data-scene="title"] .title .btns .tbtn:first-child { display: grid; place-items: center; width: 216px; height: 73px; padding: 0; font-family: 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; font-size: 31px; font-weight: 500; letter-spacing: 0; line-height: 1; color: var(--ivory); background: var(--burgundy); border-radius: 0; text-shadow: none; transition: background .2s ease; }
 [data-scene="title"] .title .btns .tbtn:first-child::before { display: none; }
 [data-scene="title"] .title .btns .tbtn:first-child:hover, [data-scene="title"] .title .btns .tbtn:first-child:focus-visible { background: #c40a49; }
+
+/* headphone notice, loading overlays and anything appended outside the game root used to fall back to the browser default (a serif for Hangul): give the page itself the SUIT stack */
+html, body, .hsnote, .hsnote p, button, input, textarea, select { font-family: 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; }
